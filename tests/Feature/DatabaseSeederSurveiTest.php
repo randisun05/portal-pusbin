@@ -24,4 +24,14 @@ class DatabaseSeederSurveiTest extends TestCase
                 ->assertDontSee('Indikator Survei Belum Tersedia');
         }
     }
+
+    public function test_survei_berskala_tidak_memuat_indikator_isian_nama_no_hp_link(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        foreach (Survei::whereIn('type', array_keys(Survei::SKALA))->with('indikators.indikator')->get() as $survei) {
+            $judul = $survei->indikators->pluck('indikator.title')->all();
+            $this->assertEmpty(array_intersect($judul, ['Nama', 'No HP', 'Link']), "Survei berskala '{$survei->title}' memuat indikator isian");
+        }
+    }
 }
