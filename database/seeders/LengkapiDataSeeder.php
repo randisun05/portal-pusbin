@@ -42,7 +42,8 @@ class LengkapiDataSeeder extends Seeder
 
     private function nip(): string
     {
-        return '19' . mt_rand(70, 99) . sprintf('%02d%02d', mt_rand(1, 12), mt_rand(1, 28)) . '20' . mt_rand(0, 24) . mt_rand(1, 2) . sprintf('%03d', mt_rand(1, 999));
+        // 18 digit: tanggal lahir (8) + TMT CPNS tahun-bulan (6) + jenis kelamin (1) + nomor urut (3)
+        return '19' . mt_rand(70, 99) . sprintf('%02d%02d', mt_rand(1, 12), mt_rand(1, 28)) . sprintf('20%02d%02d', mt_rand(0, 24), mt_rand(1, 12)) . mt_rand(1, 2) . sprintf('%03d', mt_rand(1, 999));
     }
 
     private function faker(): \Faker\Generator

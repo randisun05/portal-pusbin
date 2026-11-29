@@ -342,7 +342,7 @@ class DummyDataSeeder extends Seeder
                 for ($i = 0; $i < $n; $i++) {
                     DB::table('absensis')->insert([
                         'kegiatan_id' => $id,
-                        'nip' => '19' . mt_rand(70, 99) . sprintf('%02d%02d', mt_rand(1, 12), mt_rand(1, 28)) . '20' . mt_rand(0, 24) . mt_rand(1, 2) . sprintf('%03d', mt_rand(1, 999)),
+                        'nip' => $this->nip(),
                         'nama' => $faker->name(), 'email' => $faker->unique()->safeEmail(),
                         'jabatan' => $jabatan[array_rand($jabatan)], 'instansi' => $instansi[array_rand($instansi)],
                         'status' => '1', 'created_at' => $waktu->copy()->addMinutes(mt_rand(0, 60)), 'updated_at' => $waktu,
@@ -484,7 +484,7 @@ class DummyDataSeeder extends Seeder
                 $tgl = now()->subDays(mt_rand(1, 60))->setTime(mt_rand(8, 15), 0);
                 $dijawab = mt_rand(0, 100) < 70;
                 DB::table('konsultasis')->insert([
-                    'nip' => '19' . mt_rand(70, 99) . sprintf('%02d%02d', mt_rand(1, 12), mt_rand(1, 28)) . '2010' . mt_rand(1, 2) . sprintf('%03d', mt_rand(1, 999)),
+                    'nip' => $this->nip(),
                     'nama' => $faker->name(), 'email' => $faker->unique()->safeEmail(),
                     'instansi' => $instansi[array_rand($instansi)], 'kode_id' => $kode,
                     'jadwal' => $tgl, 'jadwalfix' => $dijawab ? $tgl->copy()->addDay() : null,
@@ -497,5 +497,11 @@ class DummyDataSeeder extends Seeder
                 ]);
             }
         }
+    }
+
+    /** NIP fiktif 18 digit: tanggal lahir (8) + TMT CPNS tahun-bulan (6) + jenis kelamin (1) + nomor urut (3). */
+    private function nip(): string
+    {
+        return '19' . mt_rand(70, 99) . sprintf('%02d%02d', mt_rand(1, 12), mt_rand(1, 28)) . sprintf('20%02d%02d', mt_rand(0, 24), mt_rand(1, 12)) . mt_rand(1, 2) . sprintf('%03d', mt_rand(1, 999));
     }
 }
