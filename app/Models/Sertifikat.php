@@ -9,6 +9,10 @@ class Sertifikat extends Model
 {
     use Auditable;
     protected $guarded = ['id'];
+
+    /** POR-04: perubahan sertifikat menaikkan updated_at absensi agar ikut terkirim di peserta-pembinaan. */
+    protected $touches = ['absensi'];
+
     protected $casts = [
         'sent_at' => 'datetime',
     ];

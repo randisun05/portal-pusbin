@@ -10,6 +10,11 @@ class SurveiPublic extends Model
     use HasFactory;
     protected $guarded = ['id'];
 
+    public function survei()
+    {
+        return $this->belongsTo(Survei::class);
+    }
+
     public function indikator() {
         return $this->belongsTo(SurveiIndikator::class);
     }
