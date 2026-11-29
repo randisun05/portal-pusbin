@@ -1,7 +1,14 @@
 @once
 <script>
 (function () {
-    // Isi datalist dari /referensi/{jenis}/cari dan simpan kode baku di input tersembunyi saat teks sama dengan salah satu pilihan.
+    // Isi datalist dari /referensi/{jenis}/cari dan simpan kode baku di input tersembunyi bila teks cocok dengan butir baku.
+    // Pencocokan memakai teks ternormal (sama dengan server: huruf kecil, spasi dirapatkan) dan tanda `persis` dari server,
+    // sehingga alias yang disetujui DSB (mis. "Pemerintah Kabupaten Sleman" untuk "Pemerintah Kab. Sleman") ikut terisi kodenya.
+    // Kode di sini hanya bantuan: server tetap mencocokkan ulang teks bila kode kosong.
+    function normal(t) {
+        return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
     function pasang(input) {
         var daftar = document.getElementById(input.getAttribute('list'));
         var target = document.getElementById(input.dataset.kodeTarget);
@@ -9,30 +16,46 @@
         var tunda;
 
         function setelKode() {
-            if (target) target.value = peta[input.value] || '';
+            if (target) target.value = peta[normal(input.value)] || '';
+        }
+
+        function cari() {
+            var teks = input.value;
+            if (normal(teks).length < 3) return Promise.resolve();
+            return fetch('/referensi/' + input.dataset.referensi + '/cari?q=' + encodeURIComponent(teks), {headers: {'Accept': 'application/json'}})
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (baris) {
+                    if (daftar) daftar.innerHTML = '';
+                    baris.forEach(function (b) {
+                        peta[normal(b.nama)] = b.kode;
+                        if (b.persis) peta[normal(teks)] = b.kode;
+                        if (daftar) {
+                            var opt = document.createElement('option');
+                            opt.value = b.nama;
+                            daftar.appendChild(opt);
+                        }
+                    });
+                    setelKode();
+                })
+                .catch(function () {});
         }
 
         input.addEventListener('input', function () {
             setelKode();
             clearTimeout(tunda);
-            if (input.value.trim().length < 3) return;
-            tunda = setTimeout(function () {
-                fetch('/referensi/' + input.dataset.referensi + '/cari?q=' + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
-                    .then(function (r) { return r.ok ? r.json() : []; })
-                    .then(function (baris) {
-                        daftar.innerHTML = '';
-                        baris.forEach(function (b) {
-                            peta[b.nama] = b.kode;
-                            var opt = document.createElement('option');
-                            opt.value = b.nama;
-                            daftar.appendChild(opt);
-                        });
-                        setelKode();
-                    })
-                    .catch(function () {});
-            }, 250);
+            tunda = setTimeout(cari, 250);
         });
-        input.addEventListener('change', setelKode);
+        // Teks ditempel/diisi otomatis atau dipilih dari daftar: cocokkan ulang segera bila kode belum ada.
+        ['change', 'blur'].forEach(function (ev) {
+            input.addEventListener(ev, function () {
+                setelKode();
+                if (target && ! target.value) cari();
+            });
+        });
+        if (input.form) {
+            input.form.addEventListener('submit', function () { setelKode(); });
+        }
+        if (input.value && target && ! target.value) cari();   // nilai lama (old()) setelah galat validasi
     }
 
     function mulai() {

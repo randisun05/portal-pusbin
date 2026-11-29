@@ -144,6 +144,21 @@ class NormalisasiPesertaTest extends TestCase
         $this->getJson('/referensi/golongan/cari?q=abc')->assertNotFound();
     }
 
+    /** Temuan E2E T-11: alias yang disetujui DSB harus ikut ditemukan, dan butir yang cocok persis ditandai agar kode terisi di peramban. */
+    public function test_endpoint_cari_menemukan_lewat_alias_dan_menandai_yang_persis()
+    {
+        $this->referensi();
+        $i = \App\Models\ReferensiJenis::kode('instansi');
+        ReferensiAlias::create(['jenis_id' => $i->id, 'teks_normal' => 'badan kepegawaian pusat', 'kode' => self::BKN]);
+
+        $this->getJson('/referensi/instansi/cari?q=Badan%20Kepegawaian%20Pusat')->assertOk()
+            ->assertExactJson([['kode' => self::BKN, 'nama' => 'Badan Kepegawaian Negara', 'persis' => true]]);
+        $this->getJson('/referensi/instansi/cari?q=kepegawaian%20pusat')->assertOk()
+            ->assertExactJson([['kode' => self::BKN, 'nama' => 'Badan Kepegawaian Negara']]);       // ditemukan lewat alias, belum persis
+        $this->getJson('/referensi/instansi/cari?q=badan%20%20KEPEGAWAIAN%20negara')->assertOk()
+            ->assertJsonPath('0.persis', true);                                                    // normalisasi sama dengan server
+    }
+
     public function test_backfill_data_lama_dan_antrean_dengan_persentase()
     {
         $k = $this->kegiatan();
