@@ -62,6 +62,13 @@ class SurveiKepuasan implements SumberDataset
     public const SKALA = [3 => 3, 4 => 4];
 
     /**
+     * Ditambahkan ke `versi` (cap waktu jawaban terbaru) dan dinaikkan setiap kontrak payload berubah, agar DSB menerima
+     * kiriman ulang data lama (versi sama diabaikan DSB). 1 = kontrak v2 (`skala_maks`, openapi 1.5.0). Kolom versi DSB
+     * unsignedInteger, jadi tidak dikalikan; selisih tetap kecil sehingga perubahan jawaban berikutnya selalu lebih besar.
+     */
+    public const VERSI_KONTRAK = 1;
+
+    /**
      * Indikator dikirim hanya bila surveinya bertipe skala DAN semua jawabannya di survei itu bilangan bulat 1..maks
      * (penjaga tambahan: isian bebas seperti "Nama"/"No HP" tidak pernah diagregasi; A8 tanpa data pribadi).
      */
@@ -82,7 +89,7 @@ class SurveiKepuasan implements SumberDataset
         }
 
         $awal = Carbon::createFromFormat('Y-m-d H:i:s', "{$periode}-01 00:00:00");
-        $jawaban = SurveiPublic::with(['survei:id,title', 'indikator:id,title'])
+        $jawaban = SurveiPublic::with(['survei:id,title,type', 'indikator:id,title'])
             ->where('survei_id', $surveiId)->where('indikator_id', $indikatorId)
             ->whereBetween('created_at', [$awal, $awal->copy()->endOfMonth()])
             ->get(['id', 'survei_id', 'indikator_id', 'velue', 'updated_at']);
@@ -99,7 +106,8 @@ class SurveiKepuasan implements SumberDataset
             'indikator_nama' => mb_substr((string) $pertama->indikator->title, 0, 255),
             'jumlah_responden' => $jawaban->count(),
             'rata_rata' => round($jawaban->avg(fn ($j) => (float) $j->velue), 2),
-            'versi' => $jawaban->max(fn ($j) => $j->updated_at?->getTimestamp() ?? 0),
+            'skala_maks' => self::SKALA[(int) $pertama->survei->type],          // kontrak v2: DSB menghitung nilai_normal 0..100
+            'versi' => $jawaban->max(fn ($j) => $j->updated_at?->getTimestamp() ?? 0) + self::VERSI_KONTRAK,
         ];
     }
 }

@@ -145,9 +145,9 @@ class KirimLayananPembinaanTest extends TestCase
 
         $this->assertSame([
             ['survei_ref' => "POR-SRV-{$s->id}", 'indikator_ref' => "POR-IND-{$ind->id}", 'periode' => '2026-10', 'survei_nama' => 'Survei Layanan 2026',
-                'indikator_nama' => 'Kecepatan layanan', 'jumlah_responden' => 1, 'rata_rata' => 4.0, 'versi' => Carbon::parse('2026-10-15 10:00:00')->getTimestamp(), ],
+                'indikator_nama' => 'Kecepatan layanan', 'jumlah_responden' => 1, 'rata_rata' => 4.0, 'skala_maks' => 4, 'versi' => Carbon::parse('2026-10-15 10:00:00')->getTimestamp() + 1, ],
             ['survei_ref' => "POR-SRV-{$s->id}", 'indikator_ref' => "POR-IND-{$ind->id}", 'periode' => '2026-11', 'survei_nama' => 'Survei Layanan 2026',
-                'indikator_nama' => 'Kecepatan layanan', 'jumlah_responden' => 2, 'rata_rata' => 3.5, 'versi' => Carbon::parse('2026-11-02 10:00:00')->getTimestamp(), ],
+                'indikator_nama' => 'Kecepatan layanan', 'jumlah_responden' => 2, 'rata_rata' => 3.5, 'skala_maks' => 4, 'versi' => Carbon::parse('2026-11-02 10:00:00')->getTimestamp() + 1, ],
         ], $hasil->items);
         $this->assertStringNotContainsString('1990010120200110', json_encode($hasil->items));
         $this->assertSame([], $sumber->ambilPerubahan($hasil->kursor, 500)->items);
@@ -171,8 +171,24 @@ class KirimLayananPembinaanTest extends TestCase
 
         $items = app(SurveiKepuasan::class)->ambilPerubahan(null, 500)->items;
 
-        $this->assertSame([["POR-SRV-{$skala->id}", "POR-IND-{$rating->id}", 2.5]], array_map(fn ($i) => [$i['survei_ref'], $i['indikator_ref'], $i['rata_rata']], $items));
+        $this->assertSame([["POR-SRV-{$skala->id}", "POR-IND-{$rating->id}", 2.5, 3]], array_map(fn ($i) => [$i['survei_ref'], $i['indikator_ref'], $i['rata_rata'], $i['skala_maks']], $items));
         $this->assertStringNotContainsString('No HP', json_encode($items));
+    }
+
+    public function test_migrasi_kontrak_v2_mengirim_ulang_semua_agregat_survei_dengan_versi_lebih_tinggi()
+    {
+        $s = Survei::create(['title' => 'Survei Kepuasan', 'type' => 4, 'status' => '1']);
+        $ind = SurveiIndikator::create(['title' => 'Kecepatan']);
+        $j = SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $ind->id, 'nip' => self::NIP, 'velue' => '3']);
+        $ds = IntegrasiDataset::where('kode', 'survei-kepuasan')->sole();
+        $ds->forceFill(['kursor' => $j->updated_at->format('Y-m-d H:i:s').'|'.$j->id])->save();    // sudah terkirim (v1)
+        $this->assertSame([], app(SurveiKepuasan::class)->ambilPerubahan($ds->fresh()->kursor, 500)->items);
+
+        (require database_path('migrations/2026_11_30_000002_kirim_ulang_survei_kepuasan_kontrak_v2.php'))->up();
+
+        $items = app(SurveiKepuasan::class)->ambilPerubahan($ds->fresh()->kursor, 500)->items;
+        $this->assertCount(1, $items);
+        $this->assertSame([4, $j->updated_at->getTimestamp() + SurveiKepuasan::VERSI_KONTRAK], [$items[0]['skala_maks'], $items[0]['versi']]);
     }
 
     public function test_alur_penuh_lewat_outbox_ke_dsb_dan_rekonsiliasi()
