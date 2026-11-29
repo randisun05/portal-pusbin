@@ -137,6 +137,17 @@ class NormalisasiKegiatanTest extends TestCase
         $this->assertSame('luring', $lama->moda);
     }
 
+    public function test_migrasi_mengisi_moda_daring_hanya_kegiatan_lama_bertautan_zoom()
+    {
+        $zoom = $this->kegiatan();
+        $lain = $this->kegiatan(['link' => 'https://meet.example.go.id/abc']);
+        $luring = $this->kegiatan(['moda' => 'luring']);
+
+        (require database_path('migrations/2026_11_30_000001_isi_moda_daring_kegiatan_lama.php'))->up();
+
+        $this->assertSame(['daring', null, 'luring'], [$zoom->fresh()->moda, $lain->fresh()->moda, $luring->fresh()->moda]);
+    }
+
     public function test_konsol_menampilkan_kegiatan_belum_lengkap()
     {
         $this->kegiatan(['nama' => 'Kegiatan Tanpa Tanggal', 'waktu' => 'menyusul']);
