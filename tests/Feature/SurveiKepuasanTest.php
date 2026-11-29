@@ -91,6 +91,44 @@ class SurveiKepuasanTest extends TestCase
         ]);
     }
 
+    public function test_skala_lima_tampil_sebagai_lima_pilihan_emoji_bukan_kotak_teks()
+    {
+        $survei = $this->makeSurveiKepuasan(5);
+        $indikator = SurveiGroup::where('survei_id', $survei->id)->first()->indikator_id;
+
+        $html = $this->get("/survei/{$survei->id}/create")->assertOk()->assertSee('Sangat Tidak Memuaskan')->getContent();
+
+        $this->assertSame(5, substr_count($html, "name=\"jawaban[{$indikator}]\""));
+        $this->assertStringNotContainsString('type="text" class="form-control" name="jawaban', $html);
+    }
+
+    public function test_jawaban_survei_berskala_di_luar_skala_ditolak()
+    {
+        $survei = $this->makeSurveiKepuasan(5);
+        $indikator = SurveiGroup::where('survei_id', $survei->id)->first()->indikator_id;
+
+        foreach (['6', '0', 'bagus'] as $i => $nilai) {
+            $this->post("/survei/{$survei->id}", ['nip' => '19900101202001100'.$i, 'jawaban' => [$indikator => $nilai]])
+                ->assertSessionHasErrors('jawaban');
+        }
+        $this->assertSame(0, SurveiPublic::count());
+
+        $this->post("/survei/{$survei->id}", ['nip' => '199001012020011009', 'jawaban' => [$indikator => '5']])->assertRedirect('/survei');
+        $this->assertDatabaseHas('survei_publics', ['indikator_id' => $indikator, 'velue' => '5']);
+    }
+
+    public function test_dasbor_kepuasan_menghitung_skala_lima()
+    {
+        $survei = $this->makeSurveiKepuasan(5);
+        $indikator = SurveiGroup::where('survei_id', $survei->id)->first()->indikator_id;
+        SurveiPublic::create(['nip' => 'nip1', 'survei_id' => $survei->id, 'indikator_id' => $indikator, 'velue' => 5]);
+        SurveiPublic::create(['nip' => 'nip2', 'survei_id' => $survei->id, 'indikator_id' => $indikator, 'velue' => 3]);
+
+        // rata-rata 4, skala maksimum 5 => indeks (4/5)*100 = 80.0
+        $this->actingAs(User::factory()->create())->get("/admin/survei-kepuasan?survei={$survei->id}")
+            ->assertOk()->assertSee('80')->assertSee('2 responden');
+    }
+
     public function test_dashboard_shows_empty_state_message_for_survey_with_no_respondents()
     {
         $survei = $this->makeSurveiKepuasan(3);

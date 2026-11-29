@@ -98,23 +98,11 @@
                             @endforeach
                         </table>
 
-                    @elseif ($survei->type === 3 || $survei->type === 4)
+                    @elseif ($survei->skala())
                         @php
-                            // Skala kepuasan interaktif berbasis emoji: tipe 3 = 3 titik,
-                            // tipe 4 = 4 titik. Nilai yang dikirim tetap numerik (1..N)
-                            // agar kompatibel dengan dashboard statistik & badge yang sudah ada.
-                            $scale = $survei->type === 4
-                                ? [
-                                    1 => ['emoji' => '😠', 'label' => 'Tidak Memuaskan', 'color' => '#ff3e1d'],
-                                    2 => ['emoji' => '😕', 'label' => 'Kurang Memuaskan', 'color' => '#ffab00'],
-                                    3 => ['emoji' => '🙂', 'label' => 'Memuaskan', 'color' => '#03c3ec'],
-                                    4 => ['emoji' => '😄', 'label' => 'Sangat Memuaskan', 'color' => '#71dd37'],
-                                ]
-                                : [
-                                    1 => ['emoji' => '😞', 'label' => 'Tidak Memuaskan', 'color' => '#ff3e1d'],
-                                    2 => ['emoji' => '😐', 'label' => 'Cukup Memuaskan', 'color' => '#ffab00'],
-                                    3 => ['emoji' => '😄', 'label' => 'Sangat Memuaskan', 'color' => '#71dd37'],
-                                ];
+                            // Skala kepuasan interaktif berbasis emoji (tipe 3/4/5 = 3/4/5 titik, Survei::SKALA).
+                            // Nilai yang dikirim tetap numerik (1..N) agar kompatibel dengan dashboard statistik & badge.
+                            $scale = $survei->skala();
                         @endphp
                         <div class="mt-4">
                             @foreach ($groups as $group)

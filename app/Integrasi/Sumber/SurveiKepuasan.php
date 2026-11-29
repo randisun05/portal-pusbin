@@ -55,11 +55,10 @@ class SurveiKepuasan implements SumberDataset
     }
 
     /**
-     * Tipe survei (`surveis.type`) yang berupa skala kepuasan => nilai maksimum skalanya. Sama dengan dasbor
-     * Admin > Survei Kepuasan: 3 = Skala Tiga (1..3), 4 = Skala Likert (1..4). Tipe lain tidak dikirim:
-     * 1 = Teks dan 5 = "Skala Lima" (di formulir publik tampil sebagai kotak teks) berisi isian bebas, 2 = Ya/Tidak.
+     * Tipe survei (`surveis.type`) berskala => nilai maksimum skalanya, dari Survei::SKALA (sama dengan formulir publik
+     * dan dasbor Admin > Survei Kepuasan): 3 = 1..3, 4 = 1..4, 5 = 1..5. Tipe 1 Teks dan 2 Ya/Tidak tidak dikirim.
      */
-    public const SKALA = [3 => 3, 4 => 4];
+    public const SKALA = [3 => 3, 4 => 4, 5 => 5];
 
     /**
      * Ditambahkan ke `versi` (cap waktu jawaban terbaru) dan dinaikkan setiap kontrak payload berubah, agar DSB menerima

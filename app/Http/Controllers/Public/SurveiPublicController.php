@@ -90,6 +90,14 @@ class SurveiPublicController extends Controller
             return back()->withErrors(['jawaban' => 'Jawaban survei tidak lengkap atau tidak sesuai dengan indikator.'])->withInput();
         }
 
+        // Survei berskala (tipe 3/4/5): setiap jawaban wajib bilangan 1..N sesuai skala survei.
+        if ($skala = $survei->skala()) {
+            $sah = array_map('strval', array_keys($skala));
+            if (collect($validatedData['jawaban'])->contains(fn ($v) => ! in_array((string) $v, $sah, true))) {
+                return back()->withErrors(['jawaban' => 'Pilih salah satu nilai skala untuk setiap pertanyaan.'])->withInput();
+            }
+        }
+
         // Satu NIP hanya sekali per survei: jawaban ganda menggandakan hitungan responden/statistik dan lencana.
         if (SurveiPublic::where('nip', $validatedData['nip'])->where('survei_id', $survei->id)->exists()) {
             return back()->withErrors(['nip' => 'NIP ini sudah pernah mengisi survei tersebut.'])->withInput();

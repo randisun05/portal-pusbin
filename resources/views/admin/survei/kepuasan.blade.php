@@ -33,7 +33,7 @@
                 </div>
             </form>
             @if($surveis->isEmpty())
-                <p class="text-muted mb-0 mt-3">Belum ada survei bertipe skala kepuasan (tipe 3 atau 4).</p>
+                <p class="text-muted mb-0 mt-3">Belum ada survei bertipe skala kepuasan (tipe 3, 4, atau 5).</p>
             @endif
         </div>
     </div>
@@ -106,16 +106,15 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     @php
-        $scaleLabels = $scaleMax === 4
-            ? [1 => '😠 Tidak Memuaskan', 2 => '😕 Kurang Memuaskan', 3 => '🙂 Memuaskan', 4 => '😄 Sangat Memuaskan']
-            : [1 => '😞 Tidak Memuaskan', 2 => '😐 Cukup Memuaskan', 3 => '😄 Sangat Memuaskan'];
+        $skala = \App\Models\Survei::SKALA[$scaleMax] ?? \App\Models\Survei::SKALA[4];
+        $scaleLabels = array_map(fn ($o) => $o['emoji'].' '.$o['label'], $skala);
     @endphp
 
     new ApexCharts(document.querySelector('#sentimentChart'), {
         chart: { type: 'donut', height: 240 },
         series: @json($sentiment->values()),
         labels: @json($sentiment->keys()->map(fn($k) => $scaleLabels[(int) $k] ?? $k)->values()),
-        colors: ['#ff3e1d', '#ffab00', '#03c3ec', '#71dd37'],
+        colors: @json($sentiment->keys()->map(fn($k) => $skala[(int) $k]['color'] ?? '#8592a3')->values()),
         legend: { position: 'bottom', fontSize: '11px' },
     }).render();
 

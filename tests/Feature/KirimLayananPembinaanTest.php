@@ -163,15 +163,19 @@ class KirimLayananPembinaanTest extends TestCase
         }
         SurveiPublic::create(['survei_id' => $skala->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '082173090220']);
         SurveiPublic::create(['survei_id' => $skala->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '1']);
-        // tipe 1 Teks, 2 Ya/Tidak, 5 "Skala Lima" (kotak teks di formulir publik): tidak dikirim walau nilainya angka
-        foreach ([1 => '4', 2 => 'Ya', 5 => '5'] as $tipe => $v) {
+        // tipe 1 Teks dan 2 Ya/Tidak: tidak dikirim walau nilainya angka
+        foreach ([1 => '4', 2 => 'Ya'] as $tipe => $v) {
             $lain = Survei::create(['title' => "Survei tipe {$tipe}", 'type' => $tipe, 'status' => '1']);
             SurveiPublic::create(['survei_id' => $lain->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => $v]);
         }
 
+        $lima = Survei::create(['title' => 'Survei Skala Lima', 'type' => 5, 'status' => '1']);
+        SurveiPublic::create(['survei_id' => $lima->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => '5']);
+
         $items = app(SurveiKepuasan::class)->ambilPerubahan(null, 500)->items;
 
-        $this->assertSame([["POR-SRV-{$skala->id}", "POR-IND-{$rating->id}", 2.5, 3]], array_map(fn ($i) => [$i['survei_ref'], $i['indikator_ref'], $i['rata_rata'], $i['skala_maks']], $items));
+        $this->assertSame([["POR-SRV-{$skala->id}", "POR-IND-{$rating->id}", 2.5, 3], ["POR-SRV-{$lima->id}", "POR-IND-{$rating->id}", 5.0, 5]],
+            array_map(fn ($i) => [$i['survei_ref'], $i['indikator_ref'], $i['rata_rata'], $i['skala_maks']], $items));
         $this->assertStringNotContainsString('No HP', json_encode($items));
     }
 

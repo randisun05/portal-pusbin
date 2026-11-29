@@ -20,7 +20,7 @@ class AdminSurveiKepuasanController extends Controller
      */
     public function index(Request $request)
     {
-        $surveis = Survei::whereIn('type', [3, 4])->orderBy('title')->get();
+        $surveis = Survei::whereIn('type', array_keys(Survei::SKALA))->orderBy('title')->get();
 
         $selected = null;
         $totalResponden = 0;
@@ -35,7 +35,7 @@ class AdminSurveiKepuasanController extends Controller
         $perluPerhatian = null;
 
         if ($request->survei) {
-            $selected = Survei::whereIn('type', [3, 4])->find($request->survei);
+            $selected = Survei::whereIn('type', array_keys(Survei::SKALA))->find($request->survei);
         }
 
         if ($selected) {
