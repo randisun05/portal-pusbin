@@ -86,6 +86,23 @@ Route::prefix('admin')->group(function() {
             Route::put('/role/{role}', [\App\Http\Controllers\Admin\AdminRoleController::class, 'update']);
         });
 
+        // Integrasi PUSBIN (INTEGRASI.md A7)
+        Route::prefix('integrasi')->middleware('permission:kelola-integrasi')->controller(\App\Http\Controllers\Admin\AdminIntegrasiController::class)->group(function () {
+            Route::get('/', 'index')->middleware('prevent-back-history');
+            Route::put('/koneksi', 'updateKoneksi');
+            Route::post('/koneksi/uji', 'ujiKoneksi');
+            Route::post('/dataset', 'tambahDataset');
+            Route::put('/dataset/{dataset}', 'updateDataset');
+            Route::post('/dataset/{dataset}/kirim', 'kirimDataset');
+            Route::post('/dataset/{dataset}/backfill', 'backfillDataset');
+            Route::post('/outbox/{outbox}/kirim-ulang', 'kirimUlang');
+            Route::post('/referensi/sinkron', 'sinkronReferensi');
+            Route::post('/referensi/usulkan', 'usulkanSemua');
+            Route::get('/referensi/{jenis}/item', 'cariItem');
+            Route::put('/referensi/peta/{peta}', 'petakan');
+            Route::post('/referensi/peta/{peta}/usulkan', 'usulkan');
+        });
+
         // Modul operasional
         Route::get('/konsultasi-tiket', [AdminKonsultasiController::class, 'tiketIndex'])->Middleware(['prevent-back-history', 'permission:manage-konsultasi']);
         Route::resource('/konsultasi', AdminKonsultasiController::class)->except(['create', 'store'])->Middleware(['prevent-back-history', 'permission:manage-konsultasi']);
@@ -190,6 +207,10 @@ return view('public.berita.categories', [
 
 
 //ROUTE KONSULTASI
+// Pencarian referensi baku untuk formulir publik (POR-02)
+Route::get('/referensi/{jenis}/cari', \App\Http\Controllers\Public\ReferensiCariController::class)
+    ->whereIn('jenis', ['instansi', 'jabatan-fungsional'])->middleware('throttle:60,1');
+
 Route::get('/konsultasi', [\App\Http\Controllers\Public\KonsultasiController::class, 'index'])->name('public.konsultasi.index');
 Route::get('/konsultasi/cari', function () {
     return view('public.konsultasi.cari',[

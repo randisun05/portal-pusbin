@@ -51,6 +51,7 @@ class Permission extends Model
             'Administrasi' => [
                 'manage-users' => 'Kelola Admin & Role',
                 'export-data-pribadi' => 'Ekspor Data Pribadi per NIP',
+                'kelola-integrasi' => 'Kelola Integrasi PUSBIN',
             ],
         ];
     }

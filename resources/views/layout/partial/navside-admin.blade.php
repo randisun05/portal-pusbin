@@ -288,6 +288,14 @@
                 </a>
               </li>
               @endif
+              @if($me->hasPermission('kelola-integrasi'))
+              <li class="menu-item {{ Request::is('admin/integrasi*') ? 'active' : '' }}">
+                <a href="/admin/integrasi" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-transfer-alt"></i>
+                  <div data-i18n="Analytics">Integrasi</div>
+                </a>
+              </li>
+              @endif
           </ul>
 </aside>
     <!-- / Menu -->

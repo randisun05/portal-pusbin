@@ -69,7 +69,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Admin: semua permission kecuali manajemen admin/role.
-        $adminRole->permissions()->sync(collect($permissionIds)->except(['manage-users', 'export-data-pribadi'])->values());
+        $adminRole->permissions()->sync(collect($permissionIds)->except(['manage-users', 'export-data-pribadi', 'kelola-integrasi'])->values());
 
         // Editor: hanya modul konten.
         $editorRole->permissions()->sync(collect($permissionIds)->only([

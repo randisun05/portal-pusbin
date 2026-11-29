@@ -15,7 +15,13 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Integrasi PUSBIN (INTEGRASI.md A7): jadwal per dataset diatur di konsol (integrasi_dataset.jadwal_cron).
+        $schedule->command('integrasi:kirim')->everyMinute()->withoutOverlapping();
+        $schedule->command('integrasi:sinkron-referensi --usulkan=POR')->dailyAt('01:30')->withoutOverlapping();
+        $schedule->command('integrasi:normalisasi-kegiatan')->dailyAt('01:45')->withoutOverlapping();
+        $schedule->command('integrasi:normalisasi-peserta')->dailyAt('01:50')->withoutOverlapping();
+        $schedule->command('integrasi:rekonsiliasi')->dailyAt('03:00');
+        $schedule->command('integrasi:pangkas-log')->dailyAt('02:00');
     }
 
     /**
