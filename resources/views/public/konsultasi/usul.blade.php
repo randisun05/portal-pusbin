@@ -34,11 +34,7 @@
                     @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="mb-3">
-                    <label for="instansi" class="form-label">INSTANSI</label>
-                    <input type="text" class="form-control @error('instansi') is-invalid @enderror" id="instansi" name="instansi" required maxlength="255" value="{{ old('instansi') }}" placeholder="Masukkan instansi">
-                    @error('instansi')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
+                @include('public.partials.instansi-baku')
 
                 <div class="mb-3">
                     <label for="kode_id" class="form-label">PERIHAL KONSULTASI</label>

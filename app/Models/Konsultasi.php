@@ -42,4 +42,10 @@ class Konsultasi extends Model
          return $this->belongsTo(KodeKonsultasi::class, 'kode_id');
      }
 
+     /** POR-02: instansi baku (salinan referensi PUSBIN). */
+     public function instansiItem()
+     {
+         return $this->belongsTo(ReferensiItem::class, 'instansi_item_id');
+     }
+
 }

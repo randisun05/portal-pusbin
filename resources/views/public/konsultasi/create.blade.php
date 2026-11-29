@@ -69,36 +69,10 @@
                 </div>
 
                 {{-- JABATAN --}}
-                <div class="mb-4">
-                    <label for="jabatan" class="form-label">JABATAN</label>
-                    <select type="form-select" class="form-control @error('jabatan') is-invalid @enderror" id="jabatan"
-                         name="jabatan" value="{{ old('jabatan') }}">
-                        <option value="" disabled selected>Pilih Jabatan</option>
-                        <option value="Analis SDM Aparatur">Analis SDM Aparatur</option>
-                        <option value="Asesor SDM Aparatur">Asesor SDM Aparatur</option>
-                        <option value="Auditor Manajemen ASN">Auditor Manajemen ASN</option>
-                        <option value="Pranata SDM Aparatur">Pranata SDM Aparatur</option>
-                    </select>
-
-                    @error('jabatan')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
-                    @enderror
-                </div>
+                    @include('public.partials.jabatan-baku')
 
                 {{-- INSTANSI --}}
-                <div class="mb-3">
-                    <label for="instansi" class="form-label">INSTANSI</label>
-                    <input type="text" class="form-control @error('instansi') is-invalid @enderror" id="instansi"
-                        name="instansi" value="{{ old('instansi') }}" placeholder="Masukan Instansi">
-
-                    @error('instansi')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
-                    @enderror
-                </div>
+                    @include('public.partials.instansi-baku')
 
                 {{-- LAMPIRAN --}}
                 <div class="mb-3">

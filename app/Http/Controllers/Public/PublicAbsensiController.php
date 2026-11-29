@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Services\Pusbin\PesertaBaku;
 use Carbon\Carbon;
 use App\Models\Absensi;
 use App\Models\Kegiatan;
@@ -77,6 +78,10 @@ class PublicAbsensiController extends Controller
         'saran' => 'nullable|string|max:2000',
         'lampiran' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
     ]);
+        $request->validate(PesertaBaku::aturan());
+        $pesertaBaku = app(PesertaBaku::class);
+        $baku = $pesertaBaku->instansi($request) + $pesertaBaku->jabatan($request);
+
 
     $successMessage = 'Absensi berhasil! Cek email Anda untuk konfirmasi.';
 
@@ -120,8 +125,10 @@ class PublicAbsensiController extends Controller
             'nama' => $request->nama,
             'kegiatan_id' => $request->kegiatan_id,
             'email' => $request->email,
-            'jabatan' => $request->jabatan,
-            'instansi' => $request->instansi,
+            'jabatan' => $baku['jabatan'],
+            'jabatan_item_id' => $baku['jabatan_item_id'],
+            'instansi' => $baku['instansi'],
+            'instansi_item_id' => $baku['instansi_item_id'],
             'rating' => $request->rating,
             'saran' => $request->saran,
         ]);

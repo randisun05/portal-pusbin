@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Services\Pusbin\PesertaBaku;
 use Carbon\Carbon;
 use App\Models\Absensi;
 use App\Models\Kegiatan;
@@ -82,6 +83,10 @@ class PublicKegiatanController extends Controller
         'instansi' => 'required|',
         'lampiran' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
     ]);
+        $request->validate(PesertaBaku::aturan());
+        $pesertaBaku = app(PesertaBaku::class);
+        $baku = $pesertaBaku->instansi($request) + $pesertaBaku->jabatan($request);
+
 
     if ($this->isSpamSubmission($request)) {
         return redirect()->route('public.kegiatan.index')->withSuccess('Pendaftaran berhasil! Cek email Anda untuk konfirmasi.');
@@ -101,8 +106,10 @@ class PublicKegiatanController extends Controller
             'nama' => $request->nama,
             'kegiatan_id' => $request->kegiatan_id,
             'email' => $request->email,
-            'jabatan' => $request->jabatan,
-            'instansi' => $request->instansi,
+            'jabatan' => $baku['jabatan'],
+            'jabatan_item_id' => $baku['jabatan_item_id'],
+            'instansi' => $baku['instansi'],
+            'instansi_item_id' => $baku['instansi_item_id'],
         ]);
 
         if ($request->hasFile('lampiran')) {

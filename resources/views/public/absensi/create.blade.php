@@ -90,25 +90,9 @@
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <div class="mb-3">
-                        <label for="jabatan" class="form-label">JABATAN</label>
-                        <select class="form-control @error('jabatan') is-invalid @enderror" id="jabatan"
-                             name="jabatan" required>
-                            <option value="" disabled {{ old('jabatan') ? '' : 'selected' }}>Pilih Jabatan</option>
-                            <option value="Analis SDM Aparatur" {{ old('jabatan') == 'Analis SDM Aparatur' ? 'selected' : '' }}>Analis SDM Aparatur</option>
-                            <option value="Asesor SDM Aparatur" {{ old('jabatan') == 'Asesor SDM Aparatur' ? 'selected' : '' }}>Asesor SDM Aparatur</option>
-                            <option value="Auditor Manajemen ASN" {{ old('jabatan') == 'Auditor Manajemen ASN' ? 'selected' : '' }}>Auditor Manajemen ASN</option>
-                            <option value="Pranata SDM Aparatur" {{ old('jabatan') == 'Pranata SDM Aparatur' ? 'selected' : '' }}>Pranata SDM Aparatur</option>
-                        </select>
-                        @error('jabatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
+                    @include('public.partials.jabatan-baku')
 
-                    <div class="mb-3">
-                        <label for="instansi" class="form-label">INSTANSI</label>
-                        <input type="text" class="form-control @error('instansi') is-invalid @enderror" id="instansi"
-                            name="instansi" required value="{{ old('instansi') }}" placeholder="Masukan Instansi">
-                        @error('instansi')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
+                    @include('public.partials.instansi-baku')
 
                     <div class="col text-center m-3">
                         <button type="button" class="btn btn-primary" id="btnLanjut">Lanjut <i class="bi bi-arrow-right"></i></button>

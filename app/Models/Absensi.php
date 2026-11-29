@@ -26,4 +26,15 @@ class Absensi extends Model
         return $this->hasOne(Sertifikat::class);
     }
 
+    /** POR-02: instansi/jabatan baku (salinan referensi PUSBIN). */
+    public function instansiItem()
+    {
+        return $this->belongsTo(ReferensiItem::class, 'instansi_item_id');
+    }
+
+    public function jabatanItem()
+    {
+        return $this->belongsTo(ReferensiItem::class, 'jabatan_item_id');
+    }
+
 }
