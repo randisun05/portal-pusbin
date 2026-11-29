@@ -15,8 +15,8 @@
                     @method('put')
                     @csrf
                     <div class="mb-3">
-                      <label for="title" class="form-label">Nama Kegiatan</label>
-                      <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" value="{{old('nama', $kegiatan->nama)}}">
+                      <label for="nama" class="form-label">Nama Kegiatan <span class="text-danger" aria-hidden="true">*</span></label>
+                      <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" required aria-required="true" value="{{old('nama', $kegiatan->nama)}}">
                         @error('nama')
                             <div class="invalid-feedback">
                                 {{ $message}}
@@ -24,8 +24,8 @@
                         @enderror
                     </div>
                     <div class="mb-3">
-                        <label for="slug" class="form-label">Waktu Pelaksanaan</label>
-                        <input type="datetime-local" class="form-control @error('waktu') is-invalid @enderror" id="waktu" name="waktu" value="{{old('waktu', $kegiatan->waktu)}}">
+                        <label for="waktu" class="form-label">Waktu Pelaksanaan <span class="text-danger" aria-hidden="true">*</span></label>
+                        <input type="datetime-local" class="form-control @error('waktu') is-invalid @enderror" id="waktu" name="waktu" required aria-required="true" value="{{old('waktu', $kegiatan->waktu)}}">
                         @error('waktu')
                         <div class="invalid-feedback">
                             {{ $message}}
@@ -45,8 +45,8 @@
                     </div>
 
                         <div class="mb-3">
-                            <label for="title" class="form-label">Link Kegiatan</label>
-                            <input type="text" class="form-control @error('link') is-invalid @enderror" id="link" name="link" value="{{old('link', $kegiatan->link)}}">
+                            <label for="link" class="form-label">Link Kegiatan <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" class="form-control @error('link') is-invalid @enderror" id="link" name="link" required aria-required="true" value="{{old('link', $kegiatan->link)}}">
                               @error('link')
                                   <div class="invalid-feedback">
                                       {{ $message}}
@@ -58,7 +58,7 @@
 
 
                           <div class="mb-3">
-                            <label for="title" class="form-label">Status Kegiatan</label>
+                            <label for="status" class="form-label">Status Kegiatan <span class="text-danger" aria-hidden="true">*</span></label>
                             <select class="form-select @error('status') is-invalid @enderror" id="status" name="status">
                                 <option value="1" {{ old('jenis', $kegiatan->status) == '1' ? 'selected' : '' }}>Aktif</option>
                                 <option value="0" {{ old('jenis', $kegiatan->status) == '0' ? 'selected' : '' }}>Non Aktif</option>
@@ -71,8 +71,8 @@
                           </div>
 
                           <div class="mb-3">
-                            <label for="title" class="form-label">Image</label>
-                            <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept=".png, .jpg, .JPG, .JPEG, .jpeg"">
+                            <label for="image" class="form-label">Gambar Kegiatan (kosongkan bila tidak diganti)</label>
+                            <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept=".png, .jpg, .JPG, .JPEG, .jpeg">
                               @error('image')
                                   <div class="invalid-feedback">
                                       {{ $message}}

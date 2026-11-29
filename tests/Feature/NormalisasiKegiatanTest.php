@@ -118,6 +118,38 @@ class NormalisasiKegiatanTest extends TestCase
         $this->assertSame('daring', $k->moda);
     }
 
+    /** Temuan E2E T-08/T-09: slug memakai Str::slug, tidak berubah saat disunting; gambar wajib dan label terhubung. */
+    public function test_slug_rapi_tetap_saat_disunting_dan_gambar_wajib()
+    {
+        Storage::fake('public');
+        $this->jenisPembinaan();
+        $admin = User::factory()->create();
+        $data = [
+            'nama' => 'Bimtek Uji E2E Integrasi PUSBIN (data uji)', 'waktu' => now()->addDays(3)->format('Y-m-d\TH:i'),
+            'link' => 'https://zoom.example.go.id/j/3', 'jenis' => 'BIMTEK', 'moda' => 'daring',
+            'tanggal_selesai' => now()->addDays(4)->toDateString(),
+        ];
+
+        $this->actingAs($admin)->post('/admin/kegiatan', $data)->assertSessionHasErrors(['image' => 'Gambar kegiatan wajib diunggah.']);
+        $this->actingAs($admin)->post('/admin/kegiatan', $data + ['image' => UploadedFile::fake()->image('a.jpg')])->assertRedirect('/admin/kegiatan');
+        $this->actingAs($admin)->post('/admin/kegiatan', $data + ['image' => UploadedFile::fake()->image('b.jpg')])->assertRedirect('/admin/kegiatan');
+
+        $this->assertSame(['bimtek-uji-e2e-integrasi-pusbin-data-uji', 'bimtek-uji-e2e-integrasi-pusbin-data-uji-1'],
+            Kegiatan::where('nama', $data['nama'])->orderBy('id')->pluck('slug')->all());
+
+        $k = Kegiatan::where('nama', $data['nama'])->orderBy('id')->first();
+        foreach (['Nama Baru (revisi)', 'Nama Baru (revisi)'] as $nama) {          // dua kali simpan: slug tidak berubah
+            $this->actingAs($admin)->put("/admin/kegiatan/{$k->id}", ['nama' => $nama, 'status' => '1'] + $data)->assertRedirect('/admin/kegiatan');
+        }
+        $this->assertSame(['Nama Baru (revisi)', 'bimtek-uji-e2e-integrasi-pusbin-data-uji'], [$k->fresh()->nama, $k->fresh()->slug]);
+
+        $html = $this->actingAs($admin)->get('/admin/kegiatan/create')->assertOk()->getContent();
+        foreach (['nama', 'waktu', 'link', 'image'] as $id) {
+            $this->assertStringContainsString("<label for=\"{$id}\"", $html);
+        }
+        $this->assertMatchesRegularExpression('/id="image" name="image"[^>]*required/', $html);
+    }
+
     public function test_form_admin_masa_transisi_tanpa_referensi_tetap_berjalan()
     {
         Storage::fake('public');

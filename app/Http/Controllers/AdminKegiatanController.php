@@ -57,23 +57,14 @@ class AdminKegiatanController extends Controller
             'batas_presensi' => 'nullable|date',
             'link'  => 'Required',
             'jenis'  => 'Required',
-            'image'  => 'Required',
-        ] + $this->aturanBaku());
+            'image'  => 'required|image|max:5120',
+        ] + $this->aturanBaku(), [
+            'image.required' => 'Gambar kegiatan wajib diunggah.',
+        ]);
         $baku = $this->nilaiBaku($request);
 
-        if ($request->file('image')) {
-            $image = $request->file('image')->store('post-image');
-        }
-
-        $slug = strtolower(str_replace(' ', '-', $request->nama));
-        $original_slug = $slug;
-        $count = 1;
-
-        // Cek apakah slug sudah ada dalam database
-        while (Kegiatan::where('slug', $slug)->exists()) {
-            $slug = $original_slug . '-' . $count;
-            $count++;
-        }
+        $image = $request->file('image')->store('post-image');
+        $slug = $this->slugUnik($request->nama);
 
         Kegiatan::create([
             'nama'  => $request->nama,
@@ -137,15 +128,9 @@ class AdminKegiatanController extends Controller
         $baku = $this->nilaiBaku($request);
 
 
-        $slug = strtolower(str_replace(' ', '-', $request->nama));
-        $original_slug = $slug;
-        $count = 1;
-
-        // Cek apakah slug sudah ada dalam database
-        while (Kegiatan::where('slug', $slug)->exists()) {
-            $slug = $original_slug . '-' . $count;
-            $count++;
-        }
+        // Slug TIDAK diubah saat disunting: tautan & QR presensi yang sudah dibagikan memakai slug lama.
+        // (Dulu slug dihitung ulang setiap simpan dan cek "sudah ada" ikut mencocokkan kegiatan ini sendiri,
+        // sehingga setiap simpan menambah akhiran -1.)
 
         if ($request->file('image')) {
             $image = $request->file('image')->store('post-image');
@@ -155,7 +140,6 @@ class AdminKegiatanController extends Controller
                 'batas_presensi'  => $request->batas_presensi,
                 'image'  => $image,
                 'link'  => $request->link,
-                'slug'  => $slug,
             ] + $baku);
         } else {
 
@@ -164,11 +148,22 @@ class AdminKegiatanController extends Controller
                 'waktu'  => $request->waktu,
                 'batas_presensi'  => $request->batas_presensi,
                 'link'  => $request->link,
-                'slug'  => $slug,
             ] + $baku);
         }
 
         return redirect('/admin/kegiatan')->with('success', 'Kegiatan Berhasil Diupdate');
+    }
+
+    /** Slug URL dari nama kegiatan (Str::slug: tanpa tanda kurung/tanda baca), unik dengan akhiran -1, -2, ... */
+    private function slugUnik(string $nama): string
+    {
+        $dasar = \Illuminate\Support\Str::slug($nama) ?: 'kegiatan';
+        $slug = $dasar;
+        for ($n = 1; Kegiatan::where('slug', $slug)->exists(); $n++) {
+            $slug = "{$dasar}-{$n}";
+        }
+
+        return $slug;
     }
 
     /** Pilihan formulir: jenis dari referensi baku `jenis-pembinaan` (POR-03) dan moda kontrak A6.1. */
