@@ -18,6 +18,9 @@ class SurveiKepuasan implements SumberDataset
     /** Jawaban yang dibaca per putaran (kelompok dibatasi $batas). */
     private const JAWABAN_PER_PUTARAN = 5000;
 
+    /** @var array<int, bool> */
+    private array $rating = [];
+
     public function kode(): string
     {
         return 'survei-kepuasan';
@@ -50,8 +53,22 @@ class SurveiKepuasan implements SumberDataset
         return new HasilSumber($items, $this->kursorDari($terakhir, $kursor));
     }
 
+    /**
+     * Indikator rating = indikator yang SEMUA jawabannya bilangan bulat 1..5. Indikator isian bebas
+     * (mis. "Nama", "No HP", "Link") tidak pernah diagregasi/dikirim (A8: tanpa data pribadi).
+     */
+    public function indikatorRating(int $indikatorId): bool
+    {
+        return $this->rating[$indikatorId] ??= ! SurveiPublic::where('indikator_id', $indikatorId)
+            ->whereNotIn('velue', ['1', '2', '3', '4', '5'])->exists();
+    }
+
     private function agregat(int $surveiId, int $indikatorId, string $periode): ?array
     {
+        if (! $this->indikatorRating($indikatorId)) {
+            return null;
+        }
+
         $awal = Carbon::createFromFormat('Y-m-d H:i:s', "{$periode}-01 00:00:00");
         $jawaban = SurveiPublic::with(['survei:id,title', 'indikator:id,title'])
             ->where('survei_id', $surveiId)->where('indikator_id', $indikatorId)

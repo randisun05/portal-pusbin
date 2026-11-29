@@ -153,6 +153,25 @@ class KirimLayananPembinaanTest extends TestCase
         $this->assertSame([], $sumber->ambilPerubahan($hasil->kursor, 500)->items);
     }
 
+    public function test_survei_tidak_mengirim_indikator_isian_seperti_nama_dan_no_hp()
+    {
+        $s = Survei::create(['title' => 'Survei Pelatihan', 'type' => 1, 'status' => '1']);
+        $rating = SurveiIndikator::create(['title' => 'Kualitas materi']);
+        $hp = SurveiIndikator::create(['title' => 'No HP']);
+        $nama = SurveiIndikator::create(['title' => 'Nama']);
+        foreach (['4', '3'] as $v) {
+            SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => $v]);
+        }
+        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '082173090220']);
+        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '1']);
+        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $nama->id, 'nip' => self::NIP, 'velue' => 'Budi']);
+
+        $items = app(SurveiKepuasan::class)->ambilPerubahan(null, 500)->items;
+
+        $this->assertSame(["POR-IND-{$rating->id}"], array_column($items, 'indikator_ref'));
+        $this->assertStringNotContainsString('No HP', json_encode($items));
+    }
+
     public function test_alur_penuh_lewat_outbox_ke_dsb_dan_rekonsiliasi()
     {
         ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'pusbin_rahasia', 'timeout' => 5, 'is_active' => true]);
