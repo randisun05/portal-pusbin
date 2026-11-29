@@ -306,7 +306,7 @@ Konsumsi `GET /ukom/rekap` untuk informasi publik agregat; asisten AI portal (`G
 ## C3. Pertanyaan terbuka untuk pengguna
 | Tanggal | ID | Pertanyaan | Jawaban |
 |---|---|---|---|
-| 2026-11-30 | POR-04 | Rata-rata survei dikirim tanpa skala, padahal Skala Tiga (1..3) dan Likert (1..4) tidak setara. Usul: tambah kolom `skala_maks` di payload `survei-kepuasan` (perlu skema DSB), atau POR mengirim nilai yang sudah dinormalkan ke 0..100. Mana yang dipakai? | |
+| 2026-11-30 | POR-04 | Rata-rata survei dikirim tanpa skala, padahal Skala Tiga (1..3) dan Likert (1..4) tidak setara. Usul: tambah kolom `skala_maks` di payload `survei-kepuasan` (perlu skema DSB), atau POR mengirim nilai yang sudah dinormalkan ke 0..100. Mana yang dipakai? | 2026-11-30 (induk): diteruskan ke DSB dengan usul nilai mentah + `skala_maks`, normalisasi 0..100 dihitung DSB. POR menunggu kontrak versi baru sebelum mengubah payload. |
 | 2026-11-30 | POR-04 | Di luar integrasi: survei tipe 5 "Skala Lima" di formulir publik tampil sebagai kotak teks, bukan skala 1..5. Perlu diperbaiki? | |
 | 2026-11-29 | POR-04 | Semua NIP data lokal (seeder `DummyDataSeeder`/`LengkapiDataSeeder`) 16 digit sehingga 137 peserta ditolak DSB di lingkungan lokal. Perbaiki seeder agar NIP 18 digit (data lokal diisi ulang)? Data produksi sudah divalidasi `digits:18`. | 2026-11-30 (pengguna): ya, dibuat 18 digit. Dikerjakan, lihat C2. |
 | 2026-11-29 | POR-04 | Survei: indikator rating dikenali dari jawabannya (semua 1..5) karena `survei_indikators` tidak punya kolom tipe. Tambah kolom tipe (rating/isian) agar eksplisit? | 2026-11-30 (pengguna): tipe sudah dinamis, telusuri. Ditemukan tipe per survei (`surveis.type`); aturan kini memakai tipe 3/4, tanpa kolom baru. Lihat C2. |
