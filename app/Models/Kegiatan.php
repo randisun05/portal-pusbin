@@ -15,6 +15,19 @@ class Kegiatan extends Model
 
     protected $guarded =['id'];
 
+    protected $casts = [
+        'tanggal_mulai' => 'date',
+        'tanggal_selesai' => 'date',
+    ];
+
+    /** Nilai `moda` mengikuti kontrak dataset kegiatan-pembinaan (INTEGRASI.md A6.1). */
+    public const MODA = ['daring' => 'Daring', 'luring' => 'Luring', 'hibrida' => 'Hibrida'];
+
+    public function jenisItem()
+    {
+        return $this->belongsTo(ReferensiItem::class, 'jenis_item_id');
+    }
+
     public function absensis()
     {
         return $this->hasMany(Absensi::class);

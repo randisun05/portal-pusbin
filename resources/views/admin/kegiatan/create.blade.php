@@ -53,20 +53,7 @@
                           @enderror
                       </div>
 
-                      <div class="mb-3">
-                        <label for="title" class="form-label">Jenis Kegiatan</label>
-                        <select class="form-select @error('jenis') is-invalid @enderror" id="jenis" name="jenis">
-                        <option value="Konsultasi">Konsultasi</option>
-                        <option value="Sosialisasi">Uji Kompetensi</option>
-                        <option value="Sosialisasi">Sosialisasi</option>
-                        <option value="Lainnya">Lainnya</option>
-                        </select>
-                        @error('jenis')
-                              <div class="invalid-feedback">
-                                  {{ $message}}
-                              </div>
-                          @enderror
-                      </div>
+                    @include('admin.kegiatan._baku')
 
 
                       <div class="mb-3">

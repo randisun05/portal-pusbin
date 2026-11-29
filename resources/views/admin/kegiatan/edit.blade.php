@@ -54,20 +54,7 @@
                               @enderror
                           </div>
 
-                          <div class="mb-3">
-                            <label for="title" class="form-label">Jenis Kegiatan</label>
-                            <select class="form-select @error('jenis') is-invalid @enderror" id="jenis" name="jenis">
-                                <option value="Konsultasi" {{ old('jenis', $kegiatan->jenis) == 'Konsultasi' ? 'selected' : '' }}>Konsultasi</option>
-                                <option value="Uji Kompetensi" {{ old('jenis', $kegiatan->jenis) == 'Uji Kompetensi' ? 'selected' : '' }}>Uji Kompetensi</option>
-                                <option value="Sosialisasi" {{ old('jenis', $kegiatan->jenis) == 'Sosialisasi' ? 'selected' : '' }}>Sosialisasi</option>
-                                <option value="Lainnya" {{ old('jenis', $kegiatan->jenis) == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
-                            </select>
-                            @error('jenis')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
+                    @include('admin.kegiatan._baku')
 
 
                           <div class="mb-3">

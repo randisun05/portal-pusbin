@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Contracts\Service\Attribute\Required;
 use App\Http\Controllers\Concerns\GeneratesKegiatanQr;
+use App\Models\ReferensiItem;
+use App\Services\Pusbin\Referensi;
+use Illuminate\Validation\ValidationException;
 
 class AdminKegiatanController extends Controller
 {
@@ -32,7 +35,7 @@ class AdminKegiatanController extends Controller
      */
     public function create()
     {
-        return view('admin.kegiatan.create', []);
+        return view('admin.kegiatan.create', $this->opsiForm());
     }
 
     /**
@@ -55,7 +58,8 @@ class AdminKegiatanController extends Controller
             'link'  => 'Required',
             'jenis'  => 'Required',
             'image'  => 'Required',
-        ]);
+        ] + $this->aturanBaku());
+        $baku = $this->nilaiBaku($request);
 
         if ($request->file('image')) {
             $image = $request->file('image')->store('post-image');
@@ -75,11 +79,10 @@ class AdminKegiatanController extends Controller
             'nama'  => $request->nama,
             'waktu'  => $request->waktu,
             'batas_presensi'  => $request->batas_presensi,
-            'jenis'  => $request->jenis,
             'image'  => $image,
             'link'  => $request->link,
             'slug'  => $slug,
-        ]);
+        ] + $baku);
 
 
         return redirect()->to('/admin/kegiatan')->with('success', 'Kegiatan Berhasil Ditambah');
@@ -105,9 +108,7 @@ class AdminKegiatanController extends Controller
     public function edit(Kegiatan $kegiatan)
     {
 
-        return view('admin.kegiatan.edit', [
-            'kegiatan' => $kegiatan
-        ]);
+        return view('admin.kegiatan.edit', ['kegiatan' => $kegiatan] + $this->opsiForm());
     }
 
     /**
@@ -132,7 +133,8 @@ class AdminKegiatanController extends Controller
             'link'  => 'Required',
             'jenis'  => 'Required',
             'status'  => 'Required',
-        ]);
+        ] + $this->aturanBaku());
+        $baku = $this->nilaiBaku($request);
 
 
         $slug = strtolower(str_replace(' ', '-', $request->nama));
@@ -151,24 +153,75 @@ class AdminKegiatanController extends Controller
                 'nama'  => $request->nama,
                 'waktu'  => $request->waktu,
                 'batas_presensi'  => $request->batas_presensi,
-                'jenis'  => $request->jenis,
                 'image'  => $image,
                 'link'  => $request->link,
                 'slug'  => $slug,
-            ]);
+            ] + $baku);
         } else {
 
             Kegiatan::where('id', $id)->update([
                 'nama'  => $request->nama,
                 'waktu'  => $request->waktu,
                 'batas_presensi'  => $request->batas_presensi,
-                'jenis'  => $request->jenis,
                 'link'  => $request->link,
                 'slug'  => $slug,
-            ]);
+            ] + $baku);
         }
 
         return redirect('/admin/kegiatan')->with('success', 'Kegiatan Berhasil Diupdate');
+    }
+
+    /** Pilihan formulir: jenis dari referensi baku `jenis-pembinaan` (POR-03) dan moda kontrak A6.1. */
+    private function opsiForm(): array
+    {
+        return ['jenisBaku' => $this->jenisBaku(), 'modaOpsi' => Kegiatan::MODA];
+    }
+
+    private function jenisBaku()
+    {
+        return ReferensiItem::whereHas('jenis', fn ($q) => $q->where('kode', 'jenis-pembinaan'))
+            ->where('aktif', true)->orderBy('nama')->get(['id', 'kode', 'nama']);
+    }
+
+    private function aturanBaku(): array
+    {
+        return [
+            'tanggal_selesai' => 'required|date',
+            'moda' => 'required|in:'.implode(',', array_keys(Kegiatan::MODA)),
+        ];
+    }
+
+    /**
+     * Kolom baku POR-03. Bila referensi jenis-pembinaan sudah tersedia, `jenis` berisi kode baku dan teks `jenis` diisi nama bakunya;
+     * selama referensi masih kosong (masa transisi), `jenis` tetap teks dan dipetakan lewat antrean konsol.
+     */
+    private function nilaiBaku(Request $request): array
+    {
+        $tanggalMulai = Carbon::parse($request->waktu)->toDateString();
+        if (Carbon::parse($request->tanggal_selesai)->lt(Carbon::parse($tanggalMulai))) {
+            throw ValidationException::withMessages(['tanggal_selesai' => 'Tanggal selesai tidak boleh sebelum tanggal pelaksanaan.']);
+        }
+
+        $daftar = $this->jenisBaku();
+        if ($daftar->isNotEmpty()) {
+            $item = $daftar->firstWhere('kode', $request->jenis);
+            if (! $item) {
+                throw ValidationException::withMessages(['jenis' => 'Pilih jenis kegiatan dari daftar.']);
+            }
+            $jenis = $item->nama;
+            $itemId = $item->id;
+        } else {
+            $jenis = $request->jenis;
+            $itemId = app(Referensi::class)->cocokkan('jenis-pembinaan', $jenis)?->id;
+        }
+
+        return [
+            'jenis' => $jenis,
+            'jenis_item_id' => $itemId,
+            'tanggal_mulai' => $tanggalMulai,
+            'tanggal_selesai' => Carbon::parse($request->tanggal_selesai)->toDateString(),
+            'moda' => $request->moda,
+        ];
     }
 
     /**
