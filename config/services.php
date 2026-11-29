@@ -44,7 +44,7 @@ return [
     ],
 
     // Publikasi sertifikat ke riwayat sertifikasi MyASN (save lalu upload PDF).
-    // Nonaktif selama MYASN_CERT_URL kosong; kirim lalu memakai jalur Manajemen JF di bawah.
+    // Nonaktif selama MYASN_CERT_URL kosong (tombol "Kirim ke MyASN" disembunyikan; POR-05).
     'myasn' => [
         'url' => env('MYASN_CERT_URL'),
         'timeout' => (int) env('MYASN_CERT_TIMEOUT', 30),
