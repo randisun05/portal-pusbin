@@ -319,7 +319,7 @@ class DummyDataSeeder extends Seeder
 
         $faker = \Faker\Factory::create('id_ID');
         $instansi = ['Kementerian Keuangan', 'Kementerian Kesehatan', 'Pemerintah Provinsi Jawa Barat', 'Pemerintah Kota Surabaya', 'Kementerian Agama',
-            'Pemerintah Kabupaten Sleman', 'Kementerian Pendidikan', 'Pemerintah Provinsi Sumatera Utara', 'Kantor Regional BKN', 'Pemerintah Kota Makassar'];
+            'Pemerintah Kabupaten Sleman', 'Kementerian Pendidikan Dasar dan Menengah', 'Pemerintah Provinsi Sumatera Utara', 'Badan Kepegawaian Negara', 'Pemerintah Kota Makassar'];
         $jabatan = ['Analis SDM Aparatur Ahli Pertama', 'Analis SDM Aparatur Ahli Muda', 'Analis SDM Aparatur Ahli Madya', 'Pengelola Kepegawaian', 'Operator Kepegawaian', 'Arsiparis Ahli Muda'];
 
         foreach ($rows as [$nama, $jenis, $off, $desc]) {

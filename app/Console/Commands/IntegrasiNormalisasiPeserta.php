@@ -78,7 +78,11 @@ class IntegrasiNormalisasiPeserta extends Command
             $terpetakan += $model::query()->whereNotNull($kolomItem)->count();
         }
 
+        // Teks yang ditolak admin DSB (status `ditolak`, mis. jabatan pelaksana yang bukan JF) tidak dihitung sebagai antrean.
+        $ditolak = \App\Models\ReferensiPetaLokal::where('jenis_id', \App\Models\ReferensiJenis::kode($jenisKode)?->id)
+            ->where('status', 'ditolak')->pluck('nilai_normal')->intersect(array_keys($jumlah))->count();
         $persen = $total ? round($terpetakan / $total * 100, 1) : 100;
-        $this->line("{$label}: {$terpetakan}/{$total} baris terpetakan ({$persen}%), ".count($jumlah).' teks unik, '.(count($jumlah) - count($petaItem)).' teks di antrean.');
+        $this->line("{$label}: {$terpetakan}/{$total} baris terpetakan ({$persen}%), ".count($jumlah).' teks unik, '
+            .(count($jumlah) - count($petaItem) - $ditolak).' teks di antrean, '.$ditolak.' ditolak DSB (dibiarkan tanpa kode).');
     }
 }

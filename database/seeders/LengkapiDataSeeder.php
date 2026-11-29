@@ -134,7 +134,7 @@ class LengkapiDataSeeder extends Seeder
 
         $f = $this->faker();
         $instansi = ['Kementerian Keuangan', 'Kementerian Kesehatan', 'Pemerintah Provinsi Jawa Barat', 'Pemerintah Kota Surabaya',
-            'Kementerian Agama', 'Pemerintah Kabupaten Sleman', 'Pemerintah Provinsi Sumatera Utara', 'Kantor Regional BKN'];
+            'Kementerian Agama', 'Pemerintah Kabupaten Sleman', 'Pemerintah Provinsi Sumatera Utara', 'Badan Kepegawaian Negara'];
 
         $definisi = [
             [
@@ -362,7 +362,7 @@ class LengkapiDataSeeder extends Seeder
     {
         $f = $this->faker();
         $instansi = ['Kementerian Keuangan', 'Kementerian Kesehatan', 'Pemerintah Provinsi Jawa Barat', 'Pemerintah Kota Surabaya',
-            'Kementerian Agama', 'Pemerintah Kabupaten Sleman', 'Kantor Regional BKN', 'Pemerintah Kota Makassar'];
+            'Kementerian Agama', 'Pemerintah Kabupaten Sleman', 'Badan Kepegawaian Negara', 'Pemerintah Kota Makassar'];
         $jabatan = ['Analis SDM Aparatur Ahli Pertama', 'Analis SDM Aparatur Ahli Muda', 'Analis SDM Aparatur Ahli Madya', 'Pengelola Kepegawaian', 'Operator Kepegawaian'];
 
         $kegiatans = DB::table('kegiatans')->where('status', '1')->where('waktu', '<', now()->format('Y-m-d H:i:s'))->get();
@@ -543,7 +543,7 @@ class LengkapiDataSeeder extends Seeder
 
         // Tiket konsultasi mendatang (dua sudah dijadwalkan, empat menunggu).
         if (! DB::table('konsultasis')->where('jadwal', '>', now())->exists()) {
-            $instansi = ['Kementerian Keuangan', 'Pemerintah Provinsi Jawa Barat', 'Kementerian Agama', 'Pemerintah Kota Surabaya', 'Kantor Regional BKN', 'Pemerintah Kabupaten Sleman'];
+            $instansi = ['Kementerian Keuangan', 'Pemerintah Provinsi Jawa Barat', 'Kementerian Agama', 'Pemerintah Kota Surabaya', 'Badan Kepegawaian Negara', 'Pemerintah Kabupaten Sleman'];
             $topik = [
                 [2, 'Persiapan berkas ujikompetensi periode berikutnya'],
                 [1, 'Konversi angka kredit setelah perubahan nomenklatur'],
