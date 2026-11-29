@@ -2,8 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Pusbin\PusbinKonfigurasiException;
-use App\Services\Pusbin\PusbinTidakTersedia;
 use App\Services\Pusbin\Referensi;
 use App\Services\Pusbin\SinkronReferensi;
 use Illuminate\Console\Command;
@@ -20,20 +18,20 @@ class IntegrasiSinkronReferensi extends Command
     public function handle(SinkronReferensi $sinkron, Referensi $referensi): int
     {
         $jenis = $this->argument('jenis') ?: null;
+        $gagal = null;
         try {
-            $hasil = $sinkron->jalankan($jenis, (bool) $this->option('penuh'));
-        } catch (PusbinKonfigurasiException|PusbinTidakTersedia $e) {   // POR: pesan singkat, bukan jejak tumpukan
-            $this->error('Sinkron referensi gagal: '.$e->getMessage());
-
-            return self::FAILURE;
+            foreach ($sinkron->jalankan($jenis, (bool) $this->option('penuh')) as $kode => $h) {
+                $this->line("{$kode}: {$h['butir']} butir, {$h['alias']} alias");
+            }
+        } catch (\Throwable $e) {                                       // mis. 429/5xx: usulan tetap diantrekan di bawah
+            $gagal = $e;
+            $this->warn('Sinkron referensi gagal: '.$e->getMessage());
         }
-        foreach ($hasil as $kode => $h) {
-            $this->line("{$kode}: {$h['butir']} butir, {$h['alias']} alias");
-        }
+        // Pengantrean usulan TIDAK bergantung pada keberhasilan tarik referensi: usulan masuk outbox dan terkirim sendiri.
         if ($app = $this->option('usulkan')) {
             $this->info('Diusulkan ke DSB: '.$referensi->usulkan($app).' nilai lokal (dikirim lewat integrasi:kirim).');
         }
 
-        return self::SUCCESS;
+        return $gagal ? self::FAILURE : self::SUCCESS;
     }
 }
