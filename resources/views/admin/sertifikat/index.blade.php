@@ -20,12 +20,12 @@
             </div>
         @endif
 
-        @unless($jfConfigured)
-            <div class="alert alert-info">
-                Endpoint Manajemen JF belum dikonfigurasi (<code>JF_MANAGEMENT_API_URL</code> kosong di <code>.env</code>).
-                Data sertifikat tetap bisa diterbitkan, namun tombol "Kirim ke Manajemen JF" hanya akan menyiapkan payload tanpa benar-benar mengirim sampai endpoint tersedia.
-            </div>
-        @endunless
+        <div class="alert alert-info">
+            Nomor sertifikat otomatis terkirim ke Dashboard PUSBIN bersama data peserta (menu Integrasi, dataset <code>peserta-pembinaan</code>).
+            @unless($myasnConfigured)
+                Pengiriman ke MyASN belum dikonfigurasi, sehingga tombol "Kirim ke MyASN" tidak ditampilkan.
+            @endunless
+        </div>
 
         @if($templates->isEmpty())
             <div class="alert alert-warning">
@@ -100,10 +100,12 @@
                                     <div class="d-flex flex-wrap gap-1 align-items-center justify-content-center">
                                         <a href="/admin/sertifikat/{{ $absensi->sertifikat->id }}/cetak" class="badge bg-info" target="_blank">Pratinjau</a>
                                         <a href="/admin/sertifikat/{{ $absensi->sertifikat->id }}/download" class="badge bg-primary">Unduh PDF</a>
+                                        @if($myasnConfigured)
                                         <form action="/admin/sertifikat/{{ $absensi->sertifikat->id }}/send" method="POST" class="d-inline">
                                             @csrf
-                                            <button class="badge bg-dark border-0">Kirim ke Manajemen JF</button>
+                                            <button class="badge bg-dark border-0">Kirim ke MyASN</button>
                                         </form>
+                                        @endif
                                     </div>
                                     @if($templates->isNotEmpty())
                                         <form action="/admin/sertifikat/{{ $absensi->sertifikat->id }}/template" method="POST" class="d-flex gap-1 align-items-center justify-content-center mt-1">

@@ -55,10 +55,6 @@ return [
         'rumpun_jabatan_id' => env('MYASN_CERT_RUMPUN_ID'),
     ],
 
-    'jf_management' => [
-        'url' => env('JF_MANAGEMENT_API_URL'),
-        'key' => env('JF_MANAGEMENT_API_KEY'),
-    ],
 
     'anthropic' => [
         'api_key' => env('ANTHROPIC_API_KEY'),

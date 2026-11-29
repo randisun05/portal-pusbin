@@ -39,7 +39,7 @@ class AdminSertifikatController extends Controller
             'kegiatans' => $kegiatans,
             'absensis' => $absensis,
             'kegiatanId' => $request->kegiatan_id,
-            'jfConfigured' => ! empty(config('services.jf_management.url')),
+            'myasnConfigured' => app(JfManagementService::class)->tersedia(),
             'templates' => SertifikatTemplate::orderByDesc('is_default')->orderBy('nama')->get(),
         ]);
     }
@@ -89,7 +89,7 @@ class AdminSertifikatController extends Controller
     }
 
     /**
-     * Kirim data sertifikat ke sistem Manajemen JF.
+     * Kirim sertifikat ke MyASN (BKN). POR-05: jalur Manajemen JF dihapus.
      *
      * @param  \App\Models\Sertifikat  $sertifikat
      * @param  \App\Services\JfManagementService  $service
@@ -97,10 +97,14 @@ class AdminSertifikatController extends Controller
      */
     public function send(Sertifikat $sertifikat, JfManagementService $service)
     {
+        if (! $service->tersedia()) {
+            return back()->with('error', 'Pengiriman ke MyASN belum dikonfigurasi. Nomor sertifikat tetap terkirim ke Dashboard PUSBIN lewat menu Integrasi (dataset peserta-pembinaan).');
+        }
+
         $sertifikat = $service->send($sertifikat);
 
         if ($sertifikat->status === 'terkirim') {
-            return back()->with('success', 'Data sertifikat berhasil dikirim ke Manajemen JF.');
+            return back()->with('success', 'Sertifikat berhasil dikirim ke MyASN.');
         }
 
         return back()->with('error', 'Data belum terkirim: ' . $sertifikat->sent_response);
