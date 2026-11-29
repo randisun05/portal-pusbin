@@ -2,6 +2,7 @@
 
 namespace App\Integrasi\Sumber;
 
+use App\Models\Survei;
 use App\Models\SurveiPublic;
 use App\Services\Pusbin\HasilSumber;
 use App\Services\Pusbin\SumberDataset;
@@ -18,7 +19,7 @@ class SurveiKepuasan implements SumberDataset
     /** Jawaban yang dibaca per putaran (kelompok dibatasi $batas). */
     private const JAWABAN_PER_PUTARAN = 5000;
 
-    /** @var array<int, bool> */
+    /** @var array<string, bool> */
     private array $rating = [];
 
     public function kode(): string
@@ -54,18 +55,29 @@ class SurveiKepuasan implements SumberDataset
     }
 
     /**
-     * Indikator rating = indikator yang SEMUA jawabannya bilangan bulat 1..5. Indikator isian bebas
-     * (mis. "Nama", "No HP", "Link") tidak pernah diagregasi/dikirim (A8: tanpa data pribadi).
+     * Tipe survei (`surveis.type`) yang berupa skala kepuasan => nilai maksimum skalanya. Sama dengan dasbor
+     * Admin > Survei Kepuasan: 3 = Skala Tiga (1..3), 4 = Skala Likert (1..4). Tipe lain tidak dikirim:
+     * 1 = Teks dan 5 = "Skala Lima" (di formulir publik tampil sebagai kotak teks) berisi isian bebas, 2 = Ya/Tidak.
      */
-    public function indikatorRating(int $indikatorId): bool
+    public const SKALA = [3 => 3, 4 => 4];
+
+    /**
+     * Indikator dikirim hanya bila surveinya bertipe skala DAN semua jawabannya di survei itu bilangan bulat 1..maks
+     * (penjaga tambahan: isian bebas seperti "Nama"/"No HP" tidak pernah diagregasi; A8 tanpa data pribadi).
+     */
+    public function indikatorRating(int $surveiId, int $indikatorId): bool
     {
-        return $this->rating[$indikatorId] ??= ! SurveiPublic::where('indikator_id', $indikatorId)
-            ->whereNotIn('velue', ['1', '2', '3', '4', '5'])->exists();
+        return $this->rating["{$surveiId}|{$indikatorId}"] ??= (function () use ($surveiId, $indikatorId) {
+            $maks = self::SKALA[(int) Survei::whereKey($surveiId)->value('type')] ?? null;
+
+            return $maks !== null && ! SurveiPublic::where('survei_id', $surveiId)->where('indikator_id', $indikatorId)
+                ->whereNotIn('velue', array_map('strval', range(1, $maks)))->exists();
+        })();
     }
 
     private function agregat(int $surveiId, int $indikatorId, string $periode): ?array
     {
-        if (! $this->indikatorRating($indikatorId)) {
+        if (! $this->indikatorRating($surveiId, $indikatorId)) {
             return null;
         }
 

@@ -131,7 +131,7 @@ class KirimLayananPembinaanTest extends TestCase
 
     public function test_survei_agregat_per_bulan_tanpa_nip()
     {
-        $s = Survei::create(['title' => 'Survei Layanan 2026', 'type' => 1, 'status' => '1']);
+        $s = Survei::create(['title' => 'Survei Layanan 2026', 'type' => 4, 'status' => '1']);
         $ind = SurveiIndikator::create(['title' => 'Kecepatan layanan']);
         Carbon::setTestNow('2026-10-15 10:00:00');
         SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $ind->id, 'nip' => self::NIP, 'velue' => '4']);
@@ -153,22 +153,25 @@ class KirimLayananPembinaanTest extends TestCase
         $this->assertSame([], $sumber->ambilPerubahan($hasil->kursor, 500)->items);
     }
 
-    public function test_survei_tidak_mengirim_indikator_isian_seperti_nama_dan_no_hp()
+    public function test_survei_hanya_tipe_skala_dan_tanpa_isian_seperti_nama_dan_no_hp()
     {
-        $s = Survei::create(['title' => 'Survei Pelatihan', 'type' => 1, 'status' => '1']);
+        $skala = Survei::create(['title' => 'Survei Pelatihan', 'type' => 3, 'status' => '1']);
         $rating = SurveiIndikator::create(['title' => 'Kualitas materi']);
         $hp = SurveiIndikator::create(['title' => 'No HP']);
-        $nama = SurveiIndikator::create(['title' => 'Nama']);
-        foreach (['4', '3'] as $v) {
-            SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => $v]);
+        foreach (['3', '2'] as $v) {
+            SurveiPublic::create(['survei_id' => $skala->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => $v]);
         }
-        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '082173090220']);
-        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '1']);
-        SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $nama->id, 'nip' => self::NIP, 'velue' => 'Budi']);
+        SurveiPublic::create(['survei_id' => $skala->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '082173090220']);
+        SurveiPublic::create(['survei_id' => $skala->id, 'indikator_id' => $hp->id, 'nip' => self::NIP, 'velue' => '1']);
+        // tipe 1 Teks, 2 Ya/Tidak, 5 "Skala Lima" (kotak teks di formulir publik): tidak dikirim walau nilainya angka
+        foreach ([1 => '4', 2 => 'Ya', 5 => '5'] as $tipe => $v) {
+            $lain = Survei::create(['title' => "Survei tipe {$tipe}", 'type' => $tipe, 'status' => '1']);
+            SurveiPublic::create(['survei_id' => $lain->id, 'indikator_id' => $rating->id, 'nip' => self::NIP, 'velue' => $v]);
+        }
 
         $items = app(SurveiKepuasan::class)->ambilPerubahan(null, 500)->items;
 
-        $this->assertSame(["POR-IND-{$rating->id}"], array_column($items, 'indikator_ref'));
+        $this->assertSame([["POR-SRV-{$skala->id}", "POR-IND-{$rating->id}", 2.5]], array_map(fn ($i) => [$i['survei_ref'], $i['indikator_ref'], $i['rata_rata']], $items));
         $this->assertStringNotContainsString('No HP', json_encode($items));
     }
 

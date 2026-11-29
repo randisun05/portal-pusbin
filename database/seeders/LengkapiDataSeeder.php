@@ -456,17 +456,23 @@ class LengkapiDataSeeder extends Seeder
         $indikator = DB::table('survei_indikators')->pluck('title', 'id');
         $teks = ['Nama', 'No HP', 'Link'];
 
+        $tipe = DB::table('surveis')->pluck('type', 'id');
+
         foreach ($groups as $surveiId => $items) {
+            // Nilai mengikuti tipe survei seperti formulir publik: 3/4 = skala 1..3 / 1..4, 2 = Ya/Tidak, lainnya = teks.
+            $tipeSurvei = (int) ($tipe[$surveiId] ?? 0);
             for ($i = 0, $n = mt_rand(6, 12); $i < $n; $i++) {
                 $nip = $this->nip();
                 $waktu = now()->subDays(mt_rand(0, 20))->subMinutes(mt_rand(0, 900));
                 foreach ($items as $g) {
                     $judul = $indikator[$g->indikator_id] ?? '';
-                    $nilai = match ($judul) {
-                        'Nama' => $f->name(),
-                        'No HP' => '08' . mt_rand(11, 99) . mt_rand(10000000, 99999999),
-                        'Link' => 'https://drive.example.go.id/' . Str::random(8),
-                        default => (string) mt_rand(2, 4),
+                    $nilai = match (true) {
+                        in_array($tipeSurvei, [3, 4], true) => (string) mt_rand(1, $tipeSurvei),
+                        $tipeSurvei === 2 => mt_rand(0, 4) ? 'Ya' : 'Tidak',
+                        $judul === 'Nama' => $f->name(),
+                        $judul === 'No HP' => '08' . mt_rand(11, 99) . mt_rand(10000000, 99999999),
+                        $judul === 'Link' => 'https://drive.example.go.id/' . Str::random(8),
+                        default => $f->sentence(),
                     };
                     DB::table('survei_publics')->insert([
                         'nip' => $nip, 'survei_id' => (string) $surveiId, 'indikator_id' => (string) $g->indikator_id,
