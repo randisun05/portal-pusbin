@@ -21,9 +21,7 @@ class Outbox
 
     public const MAKS_HALAMAN_SEKALI_ANTRE = 200;
 
-    public function __construct(private PusbinClient $client)
-    {
-    }
+    public function __construct(private PusbinClient $client) {}
 
     /** @return int jumlah baris outbox baru */
     public function antrekan(IntegrasiDataset $ds): int
@@ -45,7 +43,7 @@ class Outbox
             DB::transaction(function () use ($ds, $hasil, $batas, &$baru) {
                 foreach (array_chunk(array_values($hasil->items), $batas) as $potongan) {
                     $baris = IntegrasiOutbox::firstOrCreate(
-                        ['idempotency_key' => $ds->kode.':'.sha1((string) json_encode($potongan))],      // isi sama = kiriman sama
+                        ['idempotency_key' => PusbinClient::ringkasKunci($ds->kode.':'.sha1((string) json_encode($potongan)))],      // isi sama = kiriman sama
                         ['dataset' => $ds->kode, 'payload' => ['items' => $potongan], 'jumlah_item' => count($potongan), 'status' => 'menunggu'],
                     );
                     $baru += (int) $baris->wasRecentlyCreated;
@@ -65,7 +63,7 @@ class Outbox
     {
         $baru = 0;
         foreach (array_chunk(array_values($items), PusbinClient::BATAS) as $n => $potongan) {
-            $baris = IntegrasiOutbox::firstOrCreate(['idempotency_key' => mb_substr("{$kunci}:{$n}", 0, 150)],
+            $baris = IntegrasiOutbox::firstOrCreate(['idempotency_key' => PusbinClient::ringkasKunci("{$kunci}:{$n}")],
                 ['dataset' => $dataset, 'payload' => ['items' => $potongan], 'jumlah_item' => count($potongan), 'status' => 'menunggu']);
             $baru += (int) $baris->wasRecentlyCreated;
         }
@@ -101,7 +99,7 @@ class Outbox
             $habis = $baris->percobaan >= self::MAKS_PERCOBAAN;
             $tunggu = $e->tungguDetik ?? 60 * self::JEDA_MENIT[min($baris->percobaan - 1, count(self::JEDA_MENIT) - 1)];
             $baris->fill(['status' => 'gagal', 'galat_terakhir' => $e->getMessage().($habis ? ' (percobaan habis: kirim ulang dari konsol)' : ''),
-                'jadwal_berikut' => $habis ? null : now()->addSeconds($tunggu), ])->save();
+                'jadwal_berikut' => $habis ? null : now()->addSeconds($tunggu)])->save();
             $ds?->forceFill(['terakhir_galat' => mb_substr($e->getMessage(), 0, 500)])->save();
 
             return $baris;
@@ -122,9 +120,20 @@ class Outbox
         return $baris;
     }
 
-    /** Siapkan ulang baris untuk dikirim (tombol "Kirim ulang"). Item yang ditolak harus diperbaiki di sumber dan dikirim dengan versi naik. */
+    /**
+     * Siapkan ulang baris untuk dikirim (tombol "Kirim ulang").
+     * Baris `ditolak`/`sebagian` SUDAH dijawab DSB: dengan Idempotency-Key yang sama DSB hanya me-replay jawaban lama (A6), jadi
+     * diberi kunci baru `<kunci asal>:u<n>` agar diproses ulang (mis. setelah penyebab penolakan diperbaiki di DSB). Baris `gagal`
+     * (jaringan/server, belum tentu sampai) tetap memakai kunci lama agar tidak tercatat ganda. Item yang ditolak karena isinya
+     * tetap harus diperbaiki di sumber dan dikirim dengan versi naik.
+     */
     public function siapkanUlang(IntegrasiOutbox $baris): void
     {
+        if (in_array($baris->status, ['ditolak', 'sebagian'], true)) {
+            $asal = PusbinClient::ringkasKunci(preg_replace('/:u\d+$/', '', $baris->idempotency_key));   // baris lama berkunci > 94 ikut diringkas
+            $n = preg_match('/:u(\d+)$/', $baris->idempotency_key, $m) ? (int) $m[1] + 1 : 1;
+            $baris->idempotency_key = PusbinClient::ringkasKunci("$asal:u$n", PusbinClient::MAKS_KUNCI);
+        }
         $baris->fill(['status' => 'menunggu', 'percobaan' => 0, 'jadwal_berikut' => null])->save();
     }
 }

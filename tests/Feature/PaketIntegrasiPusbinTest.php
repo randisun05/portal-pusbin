@@ -148,6 +148,43 @@ class PaketIntegrasiPusbinTest extends TestCase
         Carbon::setTestNow();
     }
 
+    /** DSB-08 (01dc936): "Kirim ulang" baris ditolak/sebagian memakai kunci baru, kalau tidak DSB hanya me-replay jawaban lama. */
+    public function test_kirim_ulang_baris_ditolak_memakai_kunci_baru(): void
+    {
+        $outbox = app(Outbox::class);
+        $outbox->tambah('survei-kepuasan', [['x' => 1]], 'survei-kepuasan:abc');
+        $this->jawab['#^/api/v1/ingest/#'] = fn () => Http::response($this->fixture('ingest-sebagian'));
+        $baris = $outbox->kirim($outbox->jatuhTempo()->sole());
+        $this->assertSame('sebagian', $baris->status);
+        $kunci = $baris->idempotency_key;
+
+        $outbox->siapkanUlang($baris->fresh());
+        $this->assertSame("$kunci:u1", $baris->fresh()->idempotency_key);
+        $this->terimaSemua();
+        $this->assertSame('terkirim', $outbox->kirim($baris->fresh())->status);
+        $this->assertStringStartsWith("$kunci:u1", end($this->permintaan)->header('Idempotency-Key')[0]);
+
+        $baris->fresh()->forceFill(['status' => 'ditolak'])->save();               // berikutnya :u2, bukan :u1:u1
+        $outbox->siapkanUlang($baris->fresh());
+        $this->assertSame("$kunci:u2", $baris->fresh()->idempotency_key);
+
+        $baris->fresh()->forceFill(['status' => 'gagal'])->save();                 // gagal jaringan: kunci dipertahankan
+        $outbox->siapkanUlang($baris->fresh());
+        $this->assertSame("$kunci:u2", $baris->fresh()->idempotency_key);
+    }
+
+    /** DSB-08 (d15fa85): kunci panjang diringkas tanpa tabrakan; kunci POR yang ada (≤94) tidak berubah. */
+    public function test_kunci_panjang_diringkas_tanpa_tabrakan(): void
+    {
+        $pendek = 'peserta-pembinaan:'.sha1('x');
+        $this->assertSame($pendek, PusbinClient::ringkasKunci($pendek));
+
+        $a = PusbinClient::ringkasKunci(str_repeat('a', 120).'1');
+        $b = PusbinClient::ringkasKunci(str_repeat('a', 120).'2');
+        $this->assertNotSame($a, $b);
+        $this->assertLessThanOrEqual(PusbinClient::MAKS_KUNCI_DASAR, strlen($a));
+    }
+
     public function test_halaman_tersaring_kosong_tidak_membuat_kursor_macet(): void
     {
         SumberTersaring::$data = [['r' => 1, 'lewati' => true], ['r' => 2, 'lewati' => true], ['r' => 3], ['r' => 4]];

@@ -203,7 +203,8 @@ class IntegrasiPusbinTest extends TestCase
         $this->actingAs(User::factory()->create())->post("/admin/integrasi/outbox/{$o->id}/kirim-ulang")->assertSessionHas('success');
 
         $this->assertSame('terkirim', $o->fresh()->status);
-        Http::assertSent(fn (Request $r) => $r->hasHeader('Idempotency-Key', 'k3'));
+        // DSB-08: baris ditolak diberi kunci baru agar DSB memproses ulang, bukan me-replay penolakan lama
+        Http::assertSent(fn (Request $r) => str_starts_with($r->header('Idempotency-Key')[0] ?? '', 'k3:u1'));
     }
 
     public function test_pengaturan_dataset_memvalidasi_cron()
