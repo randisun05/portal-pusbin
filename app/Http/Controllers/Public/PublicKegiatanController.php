@@ -108,6 +108,7 @@ class PublicKegiatanController extends Controller
             'email' => $request->email,
             'jabatan' => $baku['jabatan'],
             'jabatan_item_id' => $baku['jabatan_item_id'],
+            'jabatan_bukan_jf' => $baku['jabatan_bukan_jf'],
             'instansi' => $baku['instansi'],
             'instansi_item_id' => $baku['instansi_item_id'],
         ]);

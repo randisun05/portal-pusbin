@@ -52,23 +52,27 @@ class PesertaBaku
         return ['instansi' => trim((string) $request->input('instansi')), 'instansi_item_id' => null];
     }
 
-    /** @return array{jabatan: string, jabatan_item_id: ?int} */
+    /**
+     * `jabatan_bukan_jf` = peserta mencentang "bukan jabatan fungsional": teksnya tidak dipetakan/diusulkan ke referensi JF (T-16).
+     *
+     * @return array{jabatan: string, jabatan_item_id: ?int, jabatan_bukan_jf: bool}
+     */
     public function jabatan(Request $request): array
     {
         $teks = trim((string) $request->input('jabatan'));
         if ($request->boolean('jabatan_lainnya')) {
-            return ['jabatan' => $teks, 'jabatan_item_id' => null];
+            return ['jabatan' => $teks, 'jabatan_item_id' => null, 'jabatan_bukan_jf' => true];
         }
 
         $item = $this->cari(self::JABATAN, $request->input('jabatan_kode'), $teks);
         if ($item) {
-            return ['jabatan' => $item->nama, 'jabatan_item_id' => $item->id];
+            return ['jabatan' => $item->nama, 'jabatan_item_id' => $item->id, 'jabatan_bukan_jf' => false];
         }
         if (self::tersedia(self::JABATAN)) {
             throw ValidationException::withMessages(['jabatan' => 'Pilih jabatan dari daftar, atau centang "Jabatan saya bukan jabatan fungsional".']);
         }
 
-        return ['jabatan' => $teks, 'jabatan_item_id' => null];
+        return ['jabatan' => $teks, 'jabatan_item_id' => null, 'jabatan_bukan_jf' => false];
     }
 
     private function cari(string $jenisKode, ?string $kode, ?string $teks): ?ReferensiItem

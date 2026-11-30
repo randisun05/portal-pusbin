@@ -25,14 +25,15 @@ class IntegrasiNormalisasiPeserta extends Command
             [Absensi::class, 'instansi', 'instansi_item_id'],
             [Konsultasi::class, 'instansi', 'instansi_item_id'],
         ]);
+        // T-16: jabatan yang dinyatakan peserta "bukan jabatan fungsional" di luar referensi JF -> tidak dipetakan/diusulkan.
         $this->petakan($referensi, 'jabatan-fungsional', 'Jabatan', [
-            [Absensi::class, 'jabatan', 'jabatan_item_id'],
+            [Absensi::class, 'jabatan', 'jabatan_item_id', 'jabatan_bukan_jf'],
         ]);
 
         return self::SUCCESS;
     }
 
-    /** @param  array<int, array{0: class-string, 1: string, 2: string}>  $sumber */
+    /** @param  array<int, array{0: class-string, 1: string, 2: string, 3?: string}>  $sumber  [model, kolom teks, kolom item, kolom pengecualian] */
     private function petakan(Referensi $referensi, string $jenisKode, string $label, array $sumber): void
     {
         if (! ReferensiJenis::where('kode', $jenisKode)->exists()) {
@@ -44,8 +45,10 @@ class IntegrasiNormalisasiPeserta extends Command
         // Jumlah kemunculan per teks normal, digabung dari semua tabel sumber.
         $jumlah = [];
         $contoh = [];
-        foreach ($sumber as [$model, $kolom]) {
-            $model::query()->whereNotNull($kolom)->selectRaw("{$kolom} as teks, count(*) as n")->groupBy($kolom)
+        $q = fn (array $src) => $src[0]::query()->whereNotNull($src[1])->when($src[3] ?? null, fn ($w, $kecuali) => $w->where($kecuali, false));
+        foreach ($sumber as $src) {
+            [, $kolom] = $src;
+            $q($src)->selectRaw("{$kolom} as teks, count(*) as n")->groupBy($kolom)
                 ->get()->each(function ($b) use (&$jumlah, &$contoh) {
                     $normal = Referensi::normal($b->teks);
                     if ($normal === '') {
@@ -65,8 +68,10 @@ class IntegrasiNormalisasiPeserta extends Command
 
         $total = 0;
         $terpetakan = 0;
-        foreach ($sumber as [$model, $kolom, $kolomItem]) {
-            $model::query()->whereNotNull($kolom)->select(['id', $kolom, $kolomItem])->chunkById(500, function ($baris) use ($kolom, $kolomItem, $petaItem, $model) {
+        $bukanJf = 0;
+        foreach ($sumber as $src) {
+            [$model, $kolom, $kolomItem] = $src;
+            $q($src)->select(['id', $kolom, $kolomItem])->chunkById(500, function ($baris) use ($kolom, $kolomItem, $petaItem, $model) {
                 foreach ($baris as $b) {
                     $id = $petaItem[Referensi::normal($b->{$kolom})] ?? null;
                     if ($id && (int) $b->{$kolomItem} !== $id) {
@@ -76,13 +81,23 @@ class IntegrasiNormalisasiPeserta extends Command
             });
             $total += $model::query()->count();
             $terpetakan += $model::query()->whereNotNull($kolomItem)->count();
+            if ($kecuali = $src[3] ?? null) {
+                $bukanJf += $model::query()->where($kecuali, true)->count();
+            }
         }
+
+        // Antrean dihitung ulang: teks "menunggu" yang tidak lagi muncul di sumber (mis. kini dinyatakan bukan JF) dibuang
+        // agar tidak diusulkan ke DSB. Status lain (diusulkan/terpetakan/ditolak) tidak disentuh.
+        $jenisId = \App\Models\ReferensiJenis::kode($jenisKode)?->id;
+        $dibuang = \App\Models\ReferensiPetaLokal::where('jenis_id', $jenisId)->where('status', 'menunggu')
+            ->whereNotIn('nilai_normal', array_keys($jumlah) ?: [''])->delete();
 
         // Teks yang ditolak admin DSB (status `ditolak`, mis. jabatan pelaksana yang bukan JF) tidak dihitung sebagai antrean.
         $ditolak = \App\Models\ReferensiPetaLokal::where('jenis_id', \App\Models\ReferensiJenis::kode($jenisKode)?->id)
             ->where('status', 'ditolak')->pluck('nilai_normal')->intersect(array_keys($jumlah))->count();
         $persen = $total ? round($terpetakan / $total * 100, 1) : 100;
         $this->line("{$label}: {$terpetakan}/{$total} baris terpetakan ({$persen}%), ".count($jumlah).' teks unik, '
-            .(count($jumlah) - count($petaItem) - $ditolak).' teks di antrean, '.$ditolak.' ditolak DSB (dibiarkan tanpa kode).');
+            .(count($jumlah) - count($petaItem) - $ditolak).' teks di antrean, '.$ditolak.' ditolak DSB (dibiarkan tanpa kode)'
+            .($bukanJf ? ", {$bukanJf} baris bukan JF (tidak dipetakan)" : '').($dibuang ? ", {$dibuang} teks lama dibuang dari antrean" : '').'.');
     }
 }

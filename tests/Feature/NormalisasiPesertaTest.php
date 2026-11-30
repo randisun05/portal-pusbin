@@ -93,6 +93,28 @@ class NormalisasiPesertaTest extends TestCase
         $this->assertNotNull($a->instansi_item_id);
     }
 
+    /** Temuan E2E T-16: jabatan "bukan JF" tidak masuk antrean peta dan tidak pernah diusulkan sebagai jabatan-fungsional. */
+    public function test_jabatan_bukan_jf_tidak_masuk_antrean_maupun_usulan()
+    {
+        $this->referensi();
+        $k = $this->kegiatan();
+        $this->absensi($k, ['nip' => '199001012020011001', 'jabatan' => 'Operator Data Uji (bukan JF)', 'jabatan_lainnya' => 1])->assertSessionHasNoErrors();
+        $this->absensi($k, ['nip' => '199001012020011002'])->assertSessionHasNoErrors();
+        $this->assertTrue((bool) Absensi::firstWhere('nip', '199001012020011001')->jabatan_bukan_jf);
+        $this->assertFalse((bool) Absensi::firstWhere('nip', '199001012020011002')->jabatan_bukan_jf);
+
+        // Sisa antrean lama (sebelum perbaikan) untuk teks yang kini dinyatakan bukan JF ikut dibuang.
+        $j = ReferensiJenis::kode('jabatan-fungsional');
+        ReferensiPetaLokal::create(['jenis_id' => $j->id, 'nilai_lokal' => 'Operator Data Uji (bukan JF)', 'nilai_normal' => 'operator data uji (bukan jf)', 'status' => 'menunggu', 'jumlah_kemunculan' => 1]);
+
+        $this->artisan('integrasi:normalisasi-peserta')
+            ->expectsOutputToContain('Jabatan: 1/2 baris terpetakan (50%), 1 teks unik, 0 teks di antrean, 0 ditolak DSB (dibiarkan tanpa kode), 1 baris bukan JF (tidak dipetakan), 1 teks lama dibuang dari antrean')
+            ->assertSuccessful();
+
+        $this->assertSame(0, ReferensiPetaLokal::where('jenis_id', $j->id)->whereIn('status', ['menunggu', 'diusulkan'])->count());
+        $this->assertSame(0, app(\App\Services\Pusbin\Referensi::class)->usulkan('POR'));
+    }
+
     public function test_masa_transisi_tanpa_referensi_tetap_menerima_teks()
     {
         $k = $this->kegiatan();
