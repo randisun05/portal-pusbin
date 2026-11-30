@@ -159,7 +159,7 @@ class IntegrasiPusbinTest extends TestCase
         $this->koneksi();
         $o = IntegrasiOutbox::create(['dataset' => 'contoh', 'idempotency_key' => 'k1', 'payload' => ['items' => [['a' => 1]]], 'jumlah_item' => 1, 'status' => 'menunggu']);
 
-        Http::fake([self::URL.'/*' => Http::sequence()->push([], 503)->push(['message' => 'izin dataset'], 403)]);
+        Http::fake([self::URL.'/*' => Http::sequence()->push([], 503)->push(['message' => 'izin dataset'], 403)->push(['message' => 'tidak ada'], 404)]);
 
         KirimKePusbin::dispatchSync($o->id);
         $o->refresh();
@@ -167,12 +167,20 @@ class IntegrasiPusbinTest extends TestCase
         $this->assertSame(1, $o->percobaan);
         $this->assertTrue($o->jadwal_berikut->between(now()->addSeconds(55), now()->addSeconds(65)));
 
+        // T-19: 401/403 kini gagal SEMENTARA (token/izin bisa sedang diganti di DSB) -> dijadwal ulang dengan jeda bertahap.
+        $o->update(['jadwal_berikut' => now()->subMinute()]);
+        KirimKePusbin::dispatchSync($o->id);
+        $o->refresh();
+        $this->assertSame(['gagal', 2], [$o->status, $o->percobaan]);
+        $this->assertNotNull($o->jadwal_berikut);
+        $this->assertStringContainsString('403', $o->galat_terakhir);
+
+        // 404 (alamat salah) tetap permanen.
         $o->update(['jadwal_berikut' => now()->subMinute()]);
         KirimKePusbin::dispatchSync($o->id);
         $o->refresh();
         $this->assertSame('ditolak', $o->status);
         $this->assertNull($o->jadwal_berikut);
-        $this->assertStringContainsString('403', $o->galat_terakhir);
     }
 
     public function test_429_menghormati_retry_after_dan_item_ditolak_dicatat()
