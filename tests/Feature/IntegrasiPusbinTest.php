@@ -159,7 +159,8 @@ class IntegrasiPusbinTest extends TestCase
         $this->koneksi();
         $o = IntegrasiOutbox::create(['dataset' => 'contoh', 'idempotency_key' => 'k1', 'payload' => ['items' => [['a' => 1]]], 'jumlah_item' => 1, 'status' => 'menunggu']);
 
-        Http::fake([self::URL.'/*' => Http::sequence()->push([], 503)->push(['message' => 'izin dataset'], 403)->push(['message' => 'tidak ada'], 404)]);
+        Http::fake([self::URL.'/*' => Http::sequence()->push([], 503)->push(['message' => 'izin dataset'], 403)->push(['message' => 'tidak ada'], 404)
+            ->push(['status' => 'conflict', 'message' => "Konflik kunci idempoten 'c'"], 409)]);
 
         KirimKePusbin::dispatchSync($o->id);
         $o->refresh();
@@ -181,6 +182,14 @@ class IntegrasiPusbinTest extends TestCase
         $o->refresh();
         $this->assertSame('ditolak', $o->status);
         $this->assertNull($o->jadwal_berikut);
+
+        // T-18: kunci sama dipakai untuk isi berbeda -> 409, permanen (mengulang dengan kunci sama selalu 409).
+        $k = IntegrasiOutbox::create(['dataset' => 'contoh', 'idempotency_key' => 'c', 'payload' => ['items' => [['a' => 3]]], 'jumlah_item' => 1, 'status' => 'menunggu']);
+        KirimKePusbin::dispatchSync($k->id);
+        $k->refresh();
+        $this->assertSame('ditolak', $k->status);
+        $this->assertStringContainsString('konflik kunci idempoten', $k->galat_terakhir);
+        $this->assertNull($k->jadwal_berikut);
     }
 
     public function test_429_menghormati_retry_after_dan_item_ditolak_dicatat()
@@ -315,6 +324,21 @@ class IntegrasiPusbinTest extends TestCase
         $o = IntegrasiOutbox::sole();
         $this->assertSame('referensi-usulan', $o->dataset);
         $this->assertSame(['jenis' => 'instansi', 'teks' => 'Kanreg X', 'aplikasi' => 'POR', 'contoh_konteks' => 'Muncul 5 kali di data Portal Pusbin'], $o->payload['items'][0]);
+
+        // T-18: usulan ditolak lalu "Kirim ulang" (kunci -> :u1), kemudian teks yang sama diusulkan lagi dengan isi berbeda:
+        // kunci baru dari isi, bukan kunci lama yang akan dijawab 409 oleh DSB.
+        $kunciAwal = $o->idempotency_key;
+        $o->update(['status' => 'ditolak']);
+        app(\App\Services\Pusbin\Outbox::class)->siapkanUlang($o->fresh());
+        $p2->update(['status' => 'menunggu', 'jumlah_kemunculan' => 7]);
+        $this->actingAs($admin)->post("/admin/integrasi/referensi/peta/{$p2->id}/usulkan", ['kode' => 'A1'])->assertSessionHas('success');
+        $this->assertSame(2, IntegrasiOutbox::count());
+        $kunci = IntegrasiOutbox::pluck('idempotency_key');
+        $this->assertNotContains($kunciAwal, $kunci);                                         // kunci yang sudah dipakai DSB tidak dipakai ulang untuk isi lain
+        $this->assertSame($kunci->count(), $kunci->unique()->count());
+        $this->assertSame('A1', IntegrasiOutbox::latest('id')->first()->payload['items'][0]['usulan_kode']);
+        $this->actingAs($admin)->post("/admin/integrasi/referensi/peta/{$p2->id}/usulkan", ['kode' => 'A1']);
+        $this->assertSame(2, IntegrasiOutbox::count());                                       // isi identik: tetap satu kiriman
     }
 
     public function test_konsol_mendaftarkan_dataset_dan_mengusulkan_semua_antrean()

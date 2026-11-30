@@ -193,7 +193,9 @@ class AdminIntegrasiController extends Controller
         if (filled($v['kode'] ?? null)) {
             $item['usulan_kode'] = $v['kode'];
         }
-        $outbox->tambah('referensi-usulan', [$item], 'usulan:'.$peta->jenis->kode.':'.sha1($peta->nilai_normal));
+        // T-18: kunci dari isi usulan (bukan hanya teks). Isi berbeda (jumlah kemunculan / kode usulan berubah) = kunci baru,
+        // sehingga tidak dijawab 409 "konflik kunci idempoten" oleh DSB; isi identik tetap satu kiriman.
+        $outbox->tambah('referensi-usulan', [$item], 'usulan:'.$peta->jenis->kode.':'.sha1((string) json_encode($item)));
         $peta->update(['status' => ReferensiPetaLokal::DIUSULKAN, 'diusulkan_pada' => now()]);
 
         return back()->with('success', "Usulan alias \"{$peta->nilai_lokal}\" masuk outbox.");
