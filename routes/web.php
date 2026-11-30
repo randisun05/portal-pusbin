@@ -227,7 +227,7 @@ Route::post('/konsultasi/{kegiatan:slug}/store', [\App\Http\Controllers\Public\K
 //ROUTE ABSENSI
 Route::get('/absensi', [\App\Http\Controllers\Public\PublicAbsensiController::class, 'index'])->name('public.absensi.index');
 Route::get('/absensi/{kegiatan:slug}', [\App\Http\Controllers\Public\PublicAbsensiController::class, 'create']);
-Route::post('/absensi/{kegiatan:slug}/store', [\App\Http\Controllers\Public\PublicAbsensiController::class, 'store'])->middleware('throttle:5,1,absensi-store');
+Route::post('/absensi/{kegiatan:slug}/store', [\App\Http\Controllers\Public\PublicAbsensiController::class, 'store'])->middleware('throttle:presensi');
 
 //ROUTE KEGIATAN
 Route::get('/kegiatan', [\App\Http\Controllers\Public\PublicKegiatanController::class, 'index'])->name('public.kegiatan.index');

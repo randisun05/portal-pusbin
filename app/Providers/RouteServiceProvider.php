@@ -48,5 +48,19 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        // Presensi kegiatan (temuan E2E T-14): peserta satu kantor/wifi acara berbagi IP, jadi batas per IP longgar
+        // (pengaturan `presensi.batas_per_ip_menit`, bawaan 120) dan batas ketat dikunci per NIP + kegiatan.
+        RateLimiter::for('presensi', function (Request $request) {
+            $kegiatan = $request->route('kegiatan');
+            $kegiatanId = is_object($kegiatan) ? $kegiatan->getKey() : (string) $kegiatan;
+            $nip = preg_replace('/\D/', '', (string) $request->input('nip')) ?: 'tanpa-nip';
+            $perIp = max(5, (int) \App\Models\Pengaturan::nilai('presensi.batas_per_ip_menit', 120));
+
+            return [
+                Limit::perMinute(5)->by("presensi:{$kegiatanId}:{$nip}"),
+                Limit::perMinute($perIp)->by('presensi-ip:'.$request->ip()),
+            ];
+        });
     }
 }

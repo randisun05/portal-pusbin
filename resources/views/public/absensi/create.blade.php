@@ -115,8 +115,8 @@
                             ];
                         @endphp
                         @foreach ($abScale as $nilai => $opt)
-                            <label class="ab-emoji-option" style="--ab-color: {{ $opt['color'] }}; --ab-bg: {{ $opt['color'] }}1a;">
-                                <input type="radio" value="{{ $nilai }}" name="rating" id="rating{{ $nilai }}">
+                            <label class="ab-emoji-option {{ (string) old('rating') === (string) $nilai ? 'is-selected' : '' }}" style="--ab-color: {{ $opt['color'] }}; --ab-bg: {{ $opt['color'] }}1a;">
+                                <input type="radio" value="{{ $nilai }}" name="rating" id="rating{{ $nilai }}" {{ (string) old('rating') === (string) $nilai ? 'checked' : '' }}>
                                 <span class="ab-emoji">{{ $opt['emoji'] }}</span>
                                 <span class="ab-emoji-text">{{ $opt['label'] }}</span>
                             </label>
@@ -138,6 +138,8 @@
                         <div class="form-text">PDF/JPG/PNG/DOC/DOCX, maksimal 5MB.</div>
                         @error('lampiran')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+
+                    <div class="alert alert-danger d-none" role="alert" id="abServerError"></div>
 
                     <div class="col text-center m-3">
                         <button type="submit" class="btn btn-primary" id="btnAbsen">Absen Sekarang <i class="bi bi-check2-circle"></i></button>
@@ -178,6 +180,12 @@
     var btnKembali = document.getElementById('btnKembali');
     var btnAbsen = document.getElementById('btnAbsen');
     var ratingError = document.getElementById('abRatingError');
+    var serverError = document.getElementById('abServerError');
+
+    function tampilkanGalatServer(pesan) {
+        serverError.textContent = pesan;
+        serverError.classList.toggle('d-none', !pesan);
+    }
 
     function setStepIndicator(step) {
         indicator.querySelectorAll('.ab-step-dot').forEach(function (dot) {
@@ -252,6 +260,8 @@
         e.preventDefault();
         btnAbsen.disabled = true;
         btnAbsen.innerHTML = 'Mengirim...';
+        tampilkanGalatServer('');
+        ratingError.classList.add('d-none');
 
         var namaValue = form.querySelector('#nama').value.trim();
         var formData = new FormData(form);
@@ -261,6 +271,24 @@
             headers: { 'Accept': 'application/json' },
             body: formData,
         }).then(function (res) {
+            // Ditolak server (mis. sudah absen, presensi ditutup, validasi, terlalu sering): tampilkan pesannya di sini
+            // tanpa memuat ulang halaman, agar pilihan rating tidak hilang. Pesan rating hanya untuk galat rating.
+            if (res.status === 422 || res.status === 429) {
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                    var errors = data.errors || {};
+                    if (errors.rating) {
+                        ratingError.textContent = errors.rating[0];
+                        ratingError.classList.remove('d-none');
+                    }
+                    var pesan = Object.keys(errors).filter(function (k) { return k !== 'rating'; })
+                        .map(function (k) { return errors[k][0]; }).join(' ');
+                    if (res.status === 429) pesan = 'Terlalu banyak percobaan presensi. Tunggu sebentar lalu coba lagi.';
+                    tampilkanGalatServer(pesan || (errors.rating ? '' : (data.message || 'Presensi belum dapat disimpan.')));
+                    btnAbsen.disabled = false;
+                    btnAbsen.innerHTML = 'Absen Sekarang';
+                    throw 'ditangani';
+                });
+            }
             if (!res.ok) {
                 throw new Error('request-failed');
             }
@@ -272,8 +300,9 @@
             document.getElementById('abSuccessTitle').textContent = 'Absen Berhasil, ' + (namaValue || 'Peserta') + '!';
             document.getElementById('abSuccessMessage').textContent = data.message || 'Terima kasih atas kehadiran dan masukan Anda.';
             spawnConfetti(document.getElementById('abSuccessWrap'));
-        }).catch(function () {
-            // Fallback: submit form biasa supaya pesan error dari server (mis. sudah absen,
+        }).catch(function (err) {
+            if (err === 'ditangani') return;
+            // Fallback (gangguan jaringan/server): submit form biasa supaya pesan error dari server (mis. sudah absen,
             // presensi ditutup) tetap tampil lewat alur redirect + flash message normal.
             btnAbsen.disabled = false;
             btnAbsen.innerHTML = 'Absen Sekarang';

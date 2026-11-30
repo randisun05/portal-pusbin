@@ -166,6 +166,50 @@ class AbsensiCheckInTest extends TestCase
         $this->assertDatabaseMissing('absensis', ['nip' => '199001012020011001']);
     }
 
+    /** Temuan E2E T-14: peserta satu kantor/wifi acara berbagi IP; batas ketat dikunci per NIP + kegiatan. */
+    public function test_banyak_peserta_dari_satu_ip_tidak_terblokir_tetapi_satu_nip_dibatasi()
+    {
+        $kegiatan = $this->makeKegiatan();
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['nip' => sprintf('1990010120200110%02d', $i)]))
+                ->assertOk();
+        }
+        $this->assertSame(10, Absensi::count());
+
+        $nip = '199001012020011099';
+        for ($i = 1; $i <= 5; $i++) {
+            $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['nip' => $nip]));   // ke-2..5: ganda, 422
+        }
+        $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['nip' => $nip]))->assertStatus(429);
+    }
+
+    public function test_batas_presensi_per_ip_diatur_dari_pengaturan()
+    {
+        \App\Models\Pengaturan::simpan('presensi.batas_per_ip_menit', 6, 'angka');
+        $kegiatan = $this->makeKegiatan();
+
+        for ($i = 1; $i <= 6; $i++) {
+            $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['nip' => sprintf('1990010120200110%02d', $i)]))->assertOk();
+        }
+        $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['nip' => '199001012020011007']))->assertStatus(429);
+    }
+
+    /** Temuan E2E T-15: penolakan bukan karena rating tidak boleh menampilkan pesan "pilih penilaian"; rating lama dipulihkan. */
+    public function test_ditolak_bukan_karena_rating_pesan_rating_tersembunyi_dan_pilihan_dipulihkan()
+    {
+        $kegiatan = $this->makeKegiatan();
+
+        $this->from("/absensi/{$kegiatan->slug}")
+            ->post("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan, ['email' => 'bukan-email', 'rating' => 3]))
+            ->assertSessionHasErrors('email')->assertSessionDoesntHaveErrors('rating');
+
+        $html = $this->get("/absensi/{$kegiatan->slug}")->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="invalid-feedback d-block text-center\s+d-none\s*" id="abRatingError"/', $html);
+        $this->assertMatchesRegularExpression('/id="rating3"\s+checked/', $html);
+        $this->assertStringContainsString('id="abServerError"', $html);
+    }
+
     public function test_non_ajax_submission_still_redirects_as_before()
     {
         $kegiatan = $this->makeKegiatan();
