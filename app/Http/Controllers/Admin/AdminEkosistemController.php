@@ -41,8 +41,10 @@ class AdminEkosistemController extends Controller
         $belum = null;
         $jumlahInstansi = 0;
         if ($pembinaan['data'] !== null) {
-            // Dibina = ada peserta yang hadir di kegiatan atau ada konsultasi. kegiatan_diikuti tidak ikut disamarkan DSB.
-            $sudah = collect($pembinaan['data'])->filter(fn ($b) => ($b['kegiatan_diikuti'] ?? 0) > 0 || ($b['konsultasi'] ?? 0) > 0)
+            // Keputusan pengguna 2026-12-03: yang baru mendaftar pun dihitung dibina. Rekap DSB hanya memuat instansi yang punya
+            // peserta (terdaftar/hadir) atau konsultasi; baris disamarkan (angka null) berarti pesertanya ada tetapi sedikit.
+            $sudah = collect($pembinaan['data'])
+                ->filter(fn ($b) => ! empty($b['disamarkan']) || ($b['peserta_terdaftar'] ?? 0) > 0 || ($b['kegiatan_diikuti'] ?? 0) > 0 || ($b['konsultasi'] ?? 0) > 0)
                 ->sortBy('instansi_nama', SORT_NATURAL | SORT_FLAG_CASE)->values();
             if ($jenis = ReferensiJenis::kode('instansi')) {
                 $semua = ReferensiItem::where('jenis_id', $jenis->id)->where('aktif', true);

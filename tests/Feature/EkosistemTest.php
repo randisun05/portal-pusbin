@@ -37,7 +37,7 @@ class EkosistemTest extends TestCase
             'https://dsb.test/api/v1/pembinaan/rekap*' => Http::sequence()
                 ->push(['data' => [$this->baris(['id' => 1, 'instansi_siasn_id' => 'A1', 'instansi_nama' => 'Instansi Alfa', 'kegiatan_diikuti' => 2, 'peserta_hadir' => null, 'terakhir_dibina' => null, 'disamarkan' => true])],
                     'meta' => ['next_after_id' => 1]])
-                // terdaftar tetapi tidak hadir dan tanpa konsultasi = belum dibina
+                // baru mendaftar (belum hadir, tanpa konsultasi) tetap dihitung dibina
                 ->push(['data' => [$this->baris(['id' => 2, 'instansi_siasn_id' => 'B2', 'instansi_nama' => 'Instansi Beta', 'peserta_terdaftar' => 9])],
                     'meta' => ['next_after_id' => null]]),
             'https://dsb.test/api/v1/mpph/capaian*' => Http::response(['tahun' => 2026, 'data' => [['tujuan' => 'T1', 'nama' => 'Tujuan Satu', 'capaian_rata' => 80.5,
@@ -45,8 +45,8 @@ class EkosistemTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->create())->get('/admin/ekosistem?tahun=2026')->assertOk()
-            ->assertSeeInOrder(['1', 'dari', '3', 'instansi resmi sudah dibina'])
-            ->assertSeeInOrder(['Sudah dibina (1)', 'Instansi Alfa', 'disamarkan', 'Belum dibina', 'Instansi Beta', 'Instansi Gama'])
+            ->assertSeeInOrder(['2', 'dari', '3', 'instansi resmi sudah dibina'])
+            ->assertSeeInOrder(['Sudah dibina (2)', 'Instansi Alfa', 'disamarkan', 'Instansi Beta', 'Belum dibina', 'Instansi Gama'])
             ->assertSeeInOrder(['Tujuan Satu', 'rata-rata 80.5%', 'Indikator Uji'])
             ->assertDontSee('pusbin_rahasia');
 

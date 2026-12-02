@@ -20,7 +20,7 @@
             <div class="alert alert-warning mb-0" role="alert">{{ $pembinaan['pesan'] }}</div>
         @else
             <p class="text-muted small">
-                Data per {{ $pembinaan['waktu']->format('d-m-Y H:i') }}. "Sudah dibina" = ada peserta yang hadir di kegiatan atau ada konsultasi.
+                Data per {{ $pembinaan['waktu']->format('d-m-Y H:i') }}. "Sudah dibina" = ada peserta yang mendaftar atau hadir di kegiatan, atau ada konsultasi.
                 Angka peserta yang sangat kecil disamarkan oleh Dashboard.
             </p>
             @if ($belum)
@@ -30,18 +30,19 @@
             <h3 class="h6">Sudah dibina ({{ $sudah->total() }})</h3>
             <div class="table-responsive">
             <table class="table table-bordered table-sm">
-                <thead><tr><th>Instansi</th><th>Kegiatan diikuti</th><th>Peserta hadir</th><th>Konsultasi</th><th>Terakhir dibina</th></tr></thead>
+                <thead><tr><th>Instansi</th><th>Peserta terdaftar</th><th>Kegiatan diikuti</th><th>Peserta hadir</th><th>Konsultasi</th><th>Terakhir dibina</th></tr></thead>
                 <tbody>
                 @forelse ($sudah as $b)
                     <tr>
                         <td>{{ $b['instansi_nama'] ?? $b['instansi_siasn_id'] ?? '-' }}@if (empty($b['instansi_siasn_id'])) <span class="text-muted small">(nama belum dikenali)</span>@endif</td>
+                        <td>{{ ! empty($b['disamarkan']) ? 'disamarkan' : ($b['peserta_terdaftar'] ?? 0) }}</td>
                         <td>{{ $b['kegiatan_diikuti'] ?? 0 }}</td>
                         <td>{{ ! empty($b['disamarkan']) ? 'disamarkan' : ($b['peserta_hadir'] ?? 0) }}</td>
                         <td>{{ $b['konsultasi'] ?? 0 }}</td>
                         <td>{{ ! empty($b['disamarkan']) ? 'disamarkan' : ($b['terakhir_dibina'] ?? '-') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted">Belum ada instansi yang tercatat dibina pada {{ $tahun }}.</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted">Belum ada instansi yang tercatat dibina pada {{ $tahun }}.</td></tr>
                 @endforelse
                 </tbody>
             </table>
