@@ -288,11 +288,19 @@
                 </a>
               </li>
               @endif
+              @if($me->hasPermission('lihat-status-integrasi'))
+              <li class="menu-item {{ Request::is('admin/status-integrasi*') ? 'active' : '' }}">
+                <a href="/admin/status-integrasi" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-check-shield"></i>
+                  <div data-i18n="Analytics">Status Integrasi</div>
+                </a>
+              </li>
+              @endif
               @if($me->hasPermission('kelola-integrasi'))
               <li class="menu-item {{ Request::is('admin/integrasi*') ? 'active' : '' }}">
                 <a href="/admin/integrasi" class="menu-link">
                   <i class="menu-icon tf-icons bx bx-transfer-alt"></i>
-                  <div data-i18n="Analytics">Integrasi</div>
+                  <div data-i18n="Analytics">Integrasi: Lanjutan</div>
                 </a>
               </li>
               @endif

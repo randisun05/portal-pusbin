@@ -86,7 +86,19 @@ Route::prefix('admin')->group(function() {
             Route::put('/role/{role}', [\App\Http\Controllers\Admin\AdminRoleController::class, 'update']);
         });
 
-        // Integrasi PUSBIN (INTEGRASI.md A7)
+        // Status Integrasi (Konsep v2 G5): untuk admin biasa, termasuk pemetaan teks ke referensi baku
+        Route::middleware('permission:lihat-status-integrasi')->group(function () {
+            Route::get('/status-integrasi', [\App\Http\Controllers\Admin\AdminStatusIntegrasiController::class, 'index'])->middleware('prevent-back-history');
+            Route::post('/status-integrasi/uji', [\App\Http\Controllers\Admin\AdminStatusIntegrasiController::class, 'uji']);
+            Route::prefix('integrasi/referensi')->controller(\App\Http\Controllers\Admin\AdminIntegrasiController::class)->group(function () {
+                Route::post('/usulkan', 'usulkanSemua');
+                Route::get('/{jenis}/item', 'cariItem');
+                Route::put('/peta/{peta}', 'petakan');
+                Route::post('/peta/{peta}/usulkan', 'usulkan');
+            });
+        });
+
+        // Integrasi PUSBIN "Lanjutan": teknis (INTEGRASI.md A7)
         Route::prefix('integrasi')->middleware('permission:kelola-integrasi')->controller(\App\Http\Controllers\Admin\AdminIntegrasiController::class)->group(function () {
             Route::get('/', 'index')->middleware('prevent-back-history');
             Route::put('/koneksi', 'updateKoneksi');
@@ -97,10 +109,6 @@ Route::prefix('admin')->group(function() {
             Route::post('/dataset/{dataset}/backfill', 'backfillDataset');
             Route::post('/outbox/{outbox}/kirim-ulang', 'kirimUlang');
             Route::post('/referensi/sinkron', 'sinkronReferensi');
-            Route::post('/referensi/usulkan', 'usulkanSemua');
-            Route::get('/referensi/{jenis}/item', 'cariItem');
-            Route::put('/referensi/peta/{peta}', 'petakan');
-            Route::post('/referensi/peta/{peta}/usulkan', 'usulkan');
         });
 
         // Modul operasional

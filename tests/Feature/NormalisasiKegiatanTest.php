@@ -184,7 +184,7 @@ class NormalisasiKegiatanTest extends TestCase
     {
         $this->kegiatan(['nama' => 'Kegiatan Tanpa Tanggal', 'waktu' => 'menyusul']);
 
-        $this->actingAs(User::factory()->create())->get('/admin/integrasi?tab=referensi')
+        $this->actingAs(User::factory()->create())->get('/admin/status-integrasi')
             ->assertOk()->assertSee('Kegiatan Tanpa Tanggal')->assertSee('gagal diurai');
     }
 }

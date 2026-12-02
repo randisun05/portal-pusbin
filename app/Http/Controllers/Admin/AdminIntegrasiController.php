@@ -20,7 +20,7 @@ use Cron\CronExpression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
-/** Konsol Integrasi PUSBIN (INTEGRASI.md A7): Koneksi, Dataset Kirim, Outbox, Referensi, Log. Izin: kelola-integrasi. */
+/** Konsol Integrasi PUSBIN "Lanjutan" (INTEGRASI.md A7; pemetaan teks tampil di Status Integrasi): Koneksi, Dataset Kirim, Outbox, Referensi, Log. Izin: kelola-integrasi. */
 class AdminIntegrasiController extends Controller
 {
     private const TAB = ['koneksi', 'dataset', 'outbox', 'referensi', 'log'];
@@ -29,7 +29,7 @@ class AdminIntegrasiController extends Controller
     {
         $tab = in_array($request->query('tab'), self::TAB, true) ? $request->query('tab') : 'koneksi';
         $data = [
-            'title' => 'Integrasi PUSBIN', 'tab' => $tab,
+            'title' => 'Integrasi: Lanjutan', 'tab' => $tab,
             'koneksi' => ApiConnection::firstWhere('key', 'pusbin'),
             'retensi' => (int) Pengaturan::nilai('integrasi.log_retensi_hari', 90),
         ];
@@ -46,12 +46,6 @@ class AdminIntegrasiController extends Controller
                 ->withQueryString();
         } elseif ($tab === 'referensi') {
             $data['jenis'] = ReferensiJenis::withCount(['items', 'alias'])->orderBy('kode')->get();
-            $data['antrean'] = ReferensiPetaLokal::with('jenis', 'item')
-                ->whereIn('status', [ReferensiPetaLokal::MENUNGGU, ReferensiPetaLokal::DIUSULKAN])
-                ->orderByDesc('jumlah_kemunculan')->paginate(25)->withQueryString();
-            // POR-03: kegiatan yang tanggalnya gagal diurai atau kolom bakunya belum lengkap.
-            $data['kegiatanBelumLengkap'] = \App\Models\Kegiatan::where(fn ($q) => $q->whereNull('tanggal_mulai')->orWhereNull('moda')->orWhereNull('jenis_item_id'))
-                ->orderByDesc('id')->limit(100)->get(['id', 'nama', 'waktu', 'jenis', 'tanggal_mulai', 'moda', 'jenis_item_id']);
         } elseif ($tab === 'log') {
             $data['logs'] = ApiRequestLog::where('direction', 'out')->latest('id')->paginate(50)->withQueryString();
         }
@@ -206,6 +200,6 @@ class AdminIntegrasiController extends Controller
     {
         $n = $referensi->usulkan('POR', 'Data Portal Pusbin');
 
-        return redirect('/admin/integrasi?tab=referensi')->with('success', "{$n} nilai lokal diusulkan ke PUSBIN (masuk outbox).");
+        return redirect('/admin/status-integrasi')->with('success', "{$n} nilai lokal diusulkan ke PUSBIN (masuk outbox).");
     }
 }

@@ -2,8 +2,8 @@
 
 @section('container')
 <div class="container-fluid">
-    <h1 class="h3 mb-2 mt-5 text-center">Integrasi PUSBIN</h1>
-    <p class="text-center text-muted">Pertukaran data Portal Pusbin dengan Dashboard PUSBIN: koneksi, dataset yang dikirim, antrean kiriman, referensi baku, dan log.</p>
+    <h1 class="h3 mb-2 mt-5 text-center">Integrasi: Lanjutan</h1>
+    <p class="text-center text-muted">Pertukaran data Portal Pusbin dengan Dashboard PUSBIN: koneksi, dataset yang dikirim, antrean kiriman, referensi baku, dan log. Halaman teknis; ringkasannya ada di <a href="/admin/status-integrasi">Status Integrasi</a>.</p>
 
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -192,83 +192,7 @@
             </table>
             </div>
 
-            <h2 class="h5">Nilai lokal yang belum terpetakan</h2>
-            <p class="text-muted small">Pilih kode baku untuk memetakan, atau usulkan teks sebagai alias baru ke PUSBIN (dipakai setelah disetujui admin PUSBIN).</p>
-            <div class="table-responsive">
-            <table class="table table-bordered table-sm align-middle">
-                <thead><tr><th>Jenis</th><th>Teks lokal</th><th>Jumlah</th><th>Status</th><th>Kode baku</th><th>Aksi</th></tr></thead>
-                <tbody>
-                @forelse ($antrean as $p)
-                    <tr>
-                        <td><code>{{ $p->jenis->kode }}</code></td>
-                        <td>{{ $p->nilai_lokal }}</td>
-                        <td>{{ $p->jumlah_kemunculan }}</td>
-                        <td>{{ $p->status }}{{ $p->diusulkan_pada ? ' ('.$p->diusulkan_pada->format('d-m-Y').')' : '' }}</td>
-                        <td>
-                            <form id="peta{{ $p->id }}" action="/admin/integrasi/referensi/peta/{{ $p->id }}" method="POST">@method('put') @csrf</form>
-                            <input form="peta{{ $p->id }}" name="kode" class="form-control form-control-sm js-cari-referensi" list="dl{{ $p->id }}"
-                                   data-url="/admin/integrasi/referensi/{{ $p->jenis_id }}/item" aria-label="Kode baku untuk {{ $p->nilai_lokal }}" placeholder="ketik nama untuk mencari" autocomplete="off">
-                            <datalist id="dl{{ $p->id }}"></datalist>
-                        </td>
-                        <td class="text-nowrap">
-                            <button form="peta{{ $p->id }}" class="btn btn-sm btn-primary">Petakan</button>
-                            @if ($p->status !== 'diusulkan')
-                                <form action="/admin/integrasi/referensi/peta/{{ $p->id }}/usulkan" method="POST" class="d-inline">@csrf<button class="btn btn-sm btn-outline-secondary">Usulkan alias</button></form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="text-center text-muted">Tidak ada antrean.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-            </div>
-            {{ $antrean->links() }}
-
-            <h2 class="h5 mt-4">Kegiatan yang belum lengkap ({{ $kegiatanBelumLengkap->count() }})</h2>
-            <p class="text-muted small">Tanggal yang gagal diurai dari teks waktu, moda yang belum diisi, atau jenis yang belum terpetakan ke referensi baku. Lengkapi lewat menu Kegiatan.</p>
-            <div class="table-responsive">
-            <table class="table table-bordered table-sm align-middle">
-                <thead><tr><th>Kegiatan</th><th>Waktu (teks)</th><th>Tanggal</th><th>Moda</th><th>Jenis</th><th>Aksi</th></tr></thead>
-                <tbody>
-                @forelse ($kegiatanBelumLengkap as $kg)
-                    <tr>
-                        <td>{{ $kg->nama }}</td>
-                        <td>{{ $kg->waktu }}</td>
-                        <td>{!! $kg->tanggal_mulai ? e($kg->tanggal_mulai->format('d-m-Y')) : '<span class="text-danger">gagal diurai</span>' !!}</td>
-                        <td>{!! $kg->moda ? e($kg->moda) : '<span class="text-danger">kosong</span>' !!}</td>
-                        <td>{{ $kg->jenis }}@if (! $kg->jenis_item_id) <span class="text-danger small">(belum terpetakan)</span>@endif</td>
-                        <td><a href="/admin/kegiatan/{{ $kg->id }}/edit" class="btn btn-sm btn-outline-primary">Ubah</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="text-center text-muted">Semua kegiatan sudah lengkap.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-            </div>
-            <script>
-                document.querySelectorAll('.js-cari-referensi').forEach(function (input) {
-                    var tunda;
-                    input.addEventListener('input', function () {
-                        clearTimeout(tunda);
-                        if (input.value.length < 3) return;
-                        tunda = setTimeout(function () {
-                            fetch(input.dataset.url + '?q=' + encodeURIComponent(input.value), {headers: {'Accept': 'application/json'}})
-                                .then(function (r) { return r.ok ? r.json() : []; })
-                                .then(function (rows) {
-                                    var dl = document.getElementById(input.getAttribute('list'));
-                                    dl.innerHTML = '';
-                                    rows.forEach(function (row) {
-                                        var opt = document.createElement('option');
-                                        opt.value = row.kode;
-                                        opt.textContent = row.nama;
-                                        dl.appendChild(opt);
-                                    });
-                                });
-                        }, 300);
-                    });
-                });
-            </script>
+            <p class="text-muted small mb-0">Pemetaan teks instansi/jabatan dan daftar kegiatan yang belum lengkap ada di <a href="/admin/status-integrasi">Status Integrasi</a>.</p>
 
         @elseif ($tab === 'log')
             <p class="text-muted small">Panggilan keluar ke PUSBIN (tanpa token dan tanpa isi data).</p>
