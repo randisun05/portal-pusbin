@@ -243,6 +243,14 @@
               </li>
               @endif
               @if($me->hasPermission('view-statistik'))
+              <li class="menu-item {{ Request::is('admin/ekosistem*') ? 'active' : '' }}">
+                <a href="/admin/ekosistem" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
+                  <div data-i18n="Analytics">Ringkasan dari Dashboard</div>
+                </a>
+              </li>
+              @endif
+              @if($me->hasPermission('view-statistik'))
               <li class="menu-item {{ Request::is('admin/survei-kepuasan*') ? 'active' : '' }}">
                 <a href="/admin/survei-kepuasan" class="menu-link">
                   <i class="menu-icon tf-icons bx bx-home-circle"></i>

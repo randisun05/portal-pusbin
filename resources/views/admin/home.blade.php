@@ -21,6 +21,12 @@
 
       <!-- Content -->
       <div class="container-xxl flex-grow-1 container-p-y">
+        @if (auth()->user()->hasPermission('view-statistik'))
+          <div class="card mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Instansi sudah/belum dibina dan capaian MPPH, dari Dashboard PUSBIN.</span>
+            <a href="/admin/ekosistem" class="btn btn-sm btn-primary">Ringkasan dari Dashboard</a>
+          </div></div>
+        @endif
         <div class="row">
           <div class="col-lg-8 mb-4 order-0">
             <div class="card">

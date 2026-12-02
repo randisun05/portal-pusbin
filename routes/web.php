@@ -98,6 +98,8 @@ Route::prefix('admin')->group(function() {
             });
         });
 
+        Route::get('/ekosistem', [\App\Http\Controllers\Admin\AdminEkosistemController::class, 'index'])->middleware(['prevent-back-history', 'permission:view-statistik']);
+
         // Integrasi PUSBIN "Lanjutan": teknis (INTEGRASI.md A7)
         Route::prefix('integrasi')->middleware('permission:kelola-integrasi')->controller(\App\Http\Controllers\Admin\AdminIntegrasiController::class)->group(function () {
             Route::get('/', 'index')->middleware('prevent-back-history');
