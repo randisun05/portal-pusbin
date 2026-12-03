@@ -30,11 +30,7 @@
                             </tr>
                             <tr>
                                 <th>Nama Peserta</th>
-                                <td>{{ $sertifikat->absensi->nama }}</td>
-                            </tr>
-                            <tr>
-                                <th>NIP</th>
-                                <td>{{ mask_nip($sertifikat->absensi->nip) }}</td>
+                                <td>{{ \App\Services\Pusbin\ProfilNip::samarkan((string) $sertifikat->absensi->nama) }}</td>
                             </tr>
                             <tr>
                                 <th>Instansi</th>

@@ -66,6 +66,9 @@ class KeputusanPemilikProdukTest extends TestCase
         $this->assertSame('199001********1001', mask_nip('199001012020011001'));
         $this->assertSame('123', mask_nip('123'));
         $this->assertSame('', mask_nip(null));
+        $this->assertSame('**************1001', mask_nip_publik('199001012020011001'));
+        $this->assertSame('***', mask_nip_publik('123'));
+        $this->assertSame('', mask_nip_publik(null));
     }
 
     public function test_komentar_dan_pesan_kontak_tercatat_di_audit_log(): void

@@ -187,7 +187,7 @@ class PublicFormsTest extends TestCase
             'jawaban' => [$indikator->id => 'Sangat Puas'],
         ]);
 
-        $response->assertRedirect('/survei');
+        $response->assertRedirect('/survei'); $response->assertSessionMissing('badgeLabel')->assertSessionMissing('jumlahSurveiSelesai');
         $this->assertDatabaseHas('survei_publics', [
             'survei_id' => $survei->id,
             'indikator_id' => $indikator->id,

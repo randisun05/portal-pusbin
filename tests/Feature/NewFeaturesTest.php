@@ -105,7 +105,11 @@ class NewFeaturesTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Sertifikat Valid');
-        $response->assertSee('Peserta Ujikom');
+        // publik: nama tersamar, NIP tidak ditampilkan
+        $response->assertSee('Pe***** Uj****');
+        $response->assertDontSee('Peserta Ujikom');
+        $response->assertDontSee(substr($absensi->nip, -4).'</td>', false);
+        $response->assertDontSee('<th>NIP</th>', false);
     }
 
     public function test_verification_reports_not_found_for_unknown_number()

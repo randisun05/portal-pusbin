@@ -15,7 +15,7 @@ class SurveiPublicController extends Controller
 
     /**
      * Tingkat "badge" kontributor survei berdasarkan jumlah survei berbeda
-     * yang sudah pernah diisi oleh satu NIP.
+     * yang sudah pernah diisi oleh satu NIP. Hanya untuk statistik admin.
      */
     const BADGE_TIERS = [
         1 => ['label' => 'Kontributor Baru', 'icon' => '🌱'],
@@ -116,13 +116,7 @@ class SurveiPublicController extends Controller
             ]);
         }
 
-        $jumlahSurveiSelesai = SurveiPublic::where('nip', $validatedData['nip'])->distinct('survei_id')->count('survei_id');
-        $badge = self::badgeFor($jumlahSurveiSelesai);
-
-        return redirect('/survei')
-            ->with('success', 'Terima kasih, survei Anda berhasil dikirim.')
-            ->with('badgeLabel', $badge['label'])
-            ->with('badgeIcon', $badge['icon'])
-            ->with('jumlahSurveiSelesai', $jumlahSurveiSelesai);
+        // Tanpa jumlah survei/lencana per NIP: siapa pun bisa mengisikan NIP orang lain (privasi publik).
+        return redirect('/survei')->with('success', 'Terima kasih, survei Anda berhasil dikirim.');
     }
 }
