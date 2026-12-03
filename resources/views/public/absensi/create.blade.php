@@ -75,6 +75,7 @@
                             onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="Masukan NIP">
                         @error('nip')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    @include('public.partials.nip-isi-otomatis')
 
                     <div class="mb-3">
                         <label for="nama" class="form-label">NAMA LENGKAP</label>

@@ -32,6 +32,7 @@
                     </div>
                     @enderror
                 </div>
+                @include('public.partials.nip-isi-otomatis')
 
 
                 {{-- NAMA --}}

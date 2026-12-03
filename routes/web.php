@@ -216,6 +216,9 @@ return view('public.berita.categories', [
 });                                                                 //halaman categori
 
 
+// Isi otomatis dari NIP (data Dashboard, nama tersamar), batas ketat per IP
+Route::post('/referensi/nip', \App\Http\Controllers\Public\ProfilNipController::class)->middleware('throttle:isi-nip');
+
 //ROUTE KONSULTASI
 // Pencarian referensi baku untuk formulir publik (POR-02)
 Route::get('/referensi/{jenis}/cari', \App\Http\Controllers\Public\ReferensiCariController::class)

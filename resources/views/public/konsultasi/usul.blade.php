@@ -21,6 +21,7 @@
                     <input type="text" class="form-control @error('nip') is-invalid @enderror" id="nip" name="nip" required maxlength="18" inputmode="numeric" value="{{ old('nip') }}" onkeypress="return event.charCode >= 48 && event.charCode <= 57" placeholder="18 digit NIP">
                     @error('nip')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
+                @include('public.partials.nip-isi-otomatis')
 
                 <div class="mb-3">
                     <label for="nama" class="form-label">NAMA LENGKAP</label>

@@ -51,6 +51,12 @@ class RouteServiceProvider extends ServiceProvider
 
         // Presensi kegiatan (temuan E2E T-14): peserta satu kantor/wifi acara berbagi IP, jadi batas per IP longgar
         // (pengaturan `presensi.batas_per_ip_menit`, bawaan 120) dan batas ketat dikunci per NIP + kegiatan.
+        // Isi otomatis dari NIP: ketat agar NIP tidak bisa ditebak-tebak. Terlampaui = isi manual.
+        RateLimiter::for('isi-nip', fn (Request $request) => [
+            Limit::perMinute(5)->by('isi-nip-menit:'.$request->ip()),
+            Limit::perDay(50)->by('isi-nip-hari:'.$request->ip()),
+        ]);
+
         RateLimiter::for('presensi', function (Request $request) {
             $kegiatan = $request->route('kegiatan');
             $kegiatanId = is_object($kegiatan) ? $kegiatan->getKey() : (string) $kegiatan;

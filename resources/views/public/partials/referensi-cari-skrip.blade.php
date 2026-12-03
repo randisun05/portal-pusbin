@@ -40,6 +40,11 @@
                 .catch(function () {});
         }
 
+        // Diisi dari NIP: simpan kode bakunya agar tidak terhapus saat kirim.
+        input.addEventListener('referensi:isi', function (e) {
+            peta[normal(input.value)] = e.detail;
+            setelKode();
+        });
         input.addEventListener('input', function () {
             setelKode();
             clearTimeout(tunda);
