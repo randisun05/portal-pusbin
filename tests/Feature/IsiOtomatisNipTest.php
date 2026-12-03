@@ -29,7 +29,7 @@ class IsiOtomatisNipTest extends TestCase
     public function test_hanya_nama_tersamar_jabatan_dan_instansi_tanpa_jejak()
     {
         $this->siapkan();
-        Http::fake(['https://dsb.test/api/v1/jf/profil/*' => Http::response(['data' => [
+        Http::fake(['https://dsb.test/api/v1/jf/ringkas/*' => Http::response(['data' => [
             'nip' => self::NIP, 'nama' => 'Budi Santoso', 'jenis_kelamin' => 'Pria', 'golongan' => 'III/c',
             'instansi' => ['nama' => 'INSTANSI UJI'], 'instansi_siasn_id' => 'I1',
             'jabatan' => ['nama' => 'Analis Uji', 'jenjang' => 'Ahli Muda'], 'jabatan_siasn_id' => 'J1',
@@ -44,7 +44,7 @@ class IsiOtomatisNipTest extends TestCase
         ], $res->json());
         $this->assertStringContainsString('no-store', $res->headers->get('Cache-Control'));
         $this->assertSame(0, ApiRequestLog::count());
-        Http::assertSent(fn ($r) => $r->url() === 'https://dsb.test/api/v1/jf/profil/'.self::NIP && $r->hasHeader('Authorization', 'Bearer pusbin_rahasia'));
+        Http::assertSent(fn ($r) => $r->url() === 'https://dsb.test/api/v1/jf/ringkas/'.self::NIP && $r->hasHeader('Authorization', 'Bearer pusbin_rahasia'));
     }
 
     public function test_tidak_ditemukan_scope_belum_ada_atau_belum_tersambung_dijawab_sama()

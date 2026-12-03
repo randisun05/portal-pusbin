@@ -54,7 +54,7 @@ class RouteServiceProvider extends ServiceProvider
         // Isi otomatis dari NIP: ketat agar NIP tidak bisa ditebak-tebak. Terlampaui = isi manual.
         RateLimiter::for('isi-nip', fn (Request $request) => [
             Limit::perMinute(5)->by('isi-nip-menit:'.$request->ip()),
-            Limit::perDay(50)->by('isi-nip-hari:'.$request->ip()),
+            Limit::perDay(300)->by('isi-nip-hari:'.$request->ip()),
         ]);
 
         RateLimiter::for('presensi', function (Request $request) {

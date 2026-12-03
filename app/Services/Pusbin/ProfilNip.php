@@ -5,7 +5,7 @@ namespace App\Services\Pusbin;
 use App\Models\ReferensiItem;
 
 /**
- * Isi otomatis formulir publik dari NIP (keputusan pengguna: sumbernya Dashboard GET /api/v1/jf/profil/{nip}, scope `jf`, bukan SIASN).
+ * Isi otomatis formulir publik dari NIP (keputusan pengguna: sumbernya Dashboard GET /api/v1/jf/ringkas/{nip}, scope `jf-ringkas`, bukan SIASN).
  * Yang diteruskan ke peramban hanya nama TERSAMAR, jabatan (berikut jenjang), dan instansi. Tidak disimpan, tidak di-cache,
  * dan sengaja tidak lewat PusbinClient: path berisi NIP tidak boleh masuk log panggilan atau pesan galat Portal.
  */
@@ -16,7 +16,7 @@ class ProfilNip
     {
         try {
             $koneksi = ApiConnections::koneksi();
-            $res = ApiConnections::http($koneksi->key)->timeout(min(5, max(1, (int) $koneksi->timeout)))->get("/api/v1/jf/profil/{$nip}");
+            $res = ApiConnections::http($koneksi->key)->timeout(min(5, max(1, (int) $koneksi->timeout)))->get("/api/v1/jf/ringkas/{$nip}");
         } catch (\Throwable $e) {
             return null;
         }
