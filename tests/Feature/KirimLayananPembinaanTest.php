@@ -80,18 +80,24 @@ class KirimLayananPembinaanTest extends TestCase
     {
         $j = ReferensiJenis::create(['kode' => 'instansi', 'nama' => 'Instansi', 'sumber' => 'bkn']);
         $bkn = ReferensiItem::create(['jenis_id' => $j->id, 'kode' => 'A5EB03E2421FF6A0E040640A040252AD', 'nama' => 'Badan Kepegawaian Negara', 'aktif' => true]);
+        $jj = ReferensiJenis::create(['kode' => 'jabatan-fungsional', 'nama' => 'Jabatan Fungsional', 'sumber' => 'bkn']);
+        $jf = ReferensiItem::create(['jenis_id' => $jj->id, 'kode' => 'JF-UJI-1', 'nama' => 'Analis SDM Aparatur Ahli Muda', 'aktif' => true, 'atribut' => ['jenjang' => 'MU']]);
         $k = $this->kegiatan();
         Carbon::setTestNow('2026-11-12 10:00:00');
-        $hadir = $this->absensi($k, ['instansi_item_id' => $bkn->id, 'instansi' => 'Badan Kepegawaian Negara']);
+        $hadir = $this->absensi($k, ['instansi_item_id' => $bkn->id, 'instansi' => 'Badan Kepegawaian Negara', 'jabatan_item_id' => $jf->id]);
         $daftar = $this->absensi($k, ['nip' => '199001012020011002', 'rating' => null]);
 
         $sumber = app(PesertaPembinaan::class);
         $hasil = $sumber->ambilPerubahan(null, 500);
         $this->assertSame([
             'kegiatan_ref' => "POR-KEG-{$k->id}", 'nip' => self::NIP, 'instansi_siasn_id' => $bkn->kode, 'instansi_teks' => 'Badan Kepegawaian Negara',
-            'hadir' => true, 'rating' => 4, 'versi' => Carbon::parse('2026-11-12 10:00:00')->getTimestamp(),
+            'jabatan_siasn_id' => 'JF-UJI-1', 'jenjang_kode' => 'MU',
+            'hadir' => true, 'rating' => 4, 'versi' => Carbon::parse('2026-11-12 10:00:00')->getTimestamp() + PesertaPembinaan::VERSI_KONTRAK,
         ], $hasil->items[0]);
         $this->assertFalse($hasil->items[1]['hadir']);
+        // tanpa jabatan baku (kiriman lama / bukan JF): field tidak ikut terkirim
+        $this->assertArrayNotHasKey('jabatan_siasn_id', $hasil->items[1]);
+        $this->assertArrayNotHasKey('jenjang_kode', $hasil->items[1]);
         $json = json_encode($hasil->items);
         foreach (['rahasia@example.com', 'Peserta Rahasia', 'Saran pribadi', 'Analis SDM Aparatur'] as $pribadi) {
             $this->assertStringNotContainsString($pribadi, $json);
@@ -102,7 +108,7 @@ class KirimLayananPembinaanTest extends TestCase
         Sertifikat::create(['absensi_id' => $hadir->id, 'nomor_sertifikat' => 'POR/2026/001', 'status' => 'draft']);
         $lagi = $sumber->ambilPerubahan($hasil->kursor, 500);
         $this->assertCount(1, $lagi->items);
-        $this->assertSame(['POR/2026/001', Carbon::parse('2026-11-13 08:00:00')->getTimestamp()], [$lagi->items[0]['sertifikat_nomor'], $lagi->items[0]['versi']]);
+        $this->assertSame(['POR/2026/001', Carbon::parse('2026-11-13 08:00:00')->getTimestamp() + PesertaPembinaan::VERSI_KONTRAK], [$lagi->items[0]['sertifikat_nomor'], $lagi->items[0]['versi']]);
         Carbon::setTestNow();
     }
 
