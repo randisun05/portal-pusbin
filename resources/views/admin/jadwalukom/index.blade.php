@@ -14,6 +14,31 @@
     </div>
     @endif
 
+    @if ($jadwalDsb->isNotEmpty())
+    <div class="card shadow mb-4">
+        <div class="card-header py-3"><strong>Jadwal dari Dashboard</strong> <span class="text-muted small">(hanya dibaca; tanggal dan status diubah di Dashboard)</span></div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead><tr><th>Periode</th><th>Batas pendaftaran</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach ($jadwalDsb as $d)
+                        <tr>
+                            <td>{{ $d->nama }}</td>
+                            <td>{{ $d->batas_daftar?->format('d-m-Y') ?? '-' }}</td>
+                            <td>{{ $d->tanggal_mulai?->format('d-m-Y') ?? '-' }}</td>
+                            <td>{{ $d->tanggal_selesai?->format('d-m-Y') ?? '-' }}</td>
+                            <td>{{ $d->labelStatus() }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <details class="mb-3"><summary class="text-muted">Isian manual lama (cadangan)</summary>
+    @endif
+
     <!-- Main Content -->
     <div class="card shadow">
         <div class="card-header py-3 mt-2">
@@ -62,6 +87,9 @@
             </div>
         </div>
     </div>
+    @if ($jadwalDsb->isNotEmpty())
+    </details>
+    @endif
 </div>
 
 <!-- End of Main Content -->

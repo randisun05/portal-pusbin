@@ -20,6 +20,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('integrasi:sinkron-referensi --usulkan=POR')->dailyAt('01:30')->withoutOverlapping();
         $schedule->command('integrasi:normalisasi-kegiatan')->dailyAt('01:45')->withoutOverlapping();
         $schedule->command('integrasi:normalisasi-peserta')->dailyAt('01:50')->withoutOverlapping();
+        $schedule->command('integrasi:sinkron-jadwal-ukom')->hourly()->withoutOverlapping();
         $schedule->command('integrasi:rekonsiliasi')->dailyAt('03:00');
         $schedule->command('integrasi:pangkas-log')->dailyAt('02:00');
     }

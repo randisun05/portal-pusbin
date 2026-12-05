@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JadwalUkom;
+use App\Models\JadwalUkomDsb;
 use Illuminate\Http\Request;
 
 class AdminJadwalController extends Controller
@@ -15,7 +16,9 @@ class AdminJadwalController extends Controller
     public function index()
     {
         return view('admin.jadwalukom.index', [
-            "jadwals" => JadwalUkom::orderBy('periode')->get()
+            "jadwals" => JadwalUkom::orderBy('periode')->get(),
+            // Jadwal dari Dashboard (G6) menggantikan isian manual bila ada; isian manual menjadi cadangan.
+            "jadwalDsb" => JadwalUkomDsb::orderByRaw('tanggal_mulai is null')->orderByDesc('tanggal_mulai')->get()
         ]);
     }
 
