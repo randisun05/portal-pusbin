@@ -1,0 +1,48 @@
+# Changelog
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran [Semantic Versioning](https://semver.org/lang/id/).
+
+Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6 Desember 2026): ringkasan keadaan kode di branch `integrasi` saat paket dokumentasi dibuat, disusun dari riwayat git. Rincian per commit ada di `git log` dan di `INTEGRASI.md` bagian C2.
+
+## [Unreleased]
+
+Belum ada perubahan setelah baseline.
+
+## [0.1.0] - 2026-12-06
+
+### Added
+- Portal publik: beranda dinamis, publikasi dengan komentar dan reaksi, layanan, kegiatan dan pendaftaran, presensi dengan QR dan batas waktu, konsultasi dengan tiket, survei kepuasan skala 5, verifikasi dan unduh sertifikat, repositori JDIH, FAQ, formulir dinamis, kontak.
+- Panel admin dengan peran dan izin, 2FA TOTP, SSO SIASN opsional, jejak audit, statistik pengunjung.
+- Chat AI untuk pengunjung (Claude atau Gemini, dipilih admin) dengan fallback ke pencarian FAQ.
+- Paket Integrasi v2 ke Dashboard PUSBIN (DSB): koneksi di basis data, outbox dengan `Idempotency-Key`, kursor, dataset `kegiatan-pembinaan`, `peserta-pembinaan`, `konsultasi`, `survei-kepuasan`, dan `referensi-usulan` (POR-01 sampai POR-04).
+- Referensi baku dari DSB (instansi, jabatan, jenjang, dan lain-lain) dan pemetaan nilai lokal (POR-02, POR-03).
+- Halaman admin Status Integrasi (lampu dan "Perlu tindakan"), Ringkasan dari Dashboard (instansi sudah/belum dibina, capaian MPPH), dan Jadwal Ujikom dari DSB (V2-G5, V2-G6).
+- Isi otomatis jabatan dan instansi dari NIP lewat DSB `jf/ringkas`, nama tersamar, batas 5/menit dan 300/hari per IP (V2-G3).
+- `peserta-pembinaan` membawa `jabatan_siasn_id` dan `jenjang_kode` (V2-G6).
+- Paket dokumentasi `docs/dokumentasi/`.
+
+### Changed
+- Konsol Integrasi teknis dipindah menjadi menu "Lanjutan"; halaman Status Integrasi menjadi pintu utama admin.
+- Instansi yang baru mendaftar dihitung sudah dibina pada Ringkasan dari Dashboard (keputusan pengguna 2026-12-03).
+- Survei Skala Lima tampil sebagai lima pilihan dan divalidasi; kontrak `survei-kepuasan` naik ke v2.
+- Presensi: batas per NIP+kegiatan dan per IP diambil dari pengaturan.
+- Kegiatan: slug dari `Str::slug` dan tetap saat disunting; gambar wajib.
+
+### Deprecated
+- Isian manual Jadwal Ujikom: dipertahankan sebagai cadangan, jadwal utama dari DSB. Nasibnya menunggu keputusan pengguna.
+
+### Removed
+- Jalur sertifikat Manajemen JF dihapus; jalur MyASN dipertahankan (POR-05).
+- Lencana dan hitungan survei per NIP di halaman publik.
+
+### Fixed
+- 409 konflik kunci idempoten diperlakukan permanen; 401/403 diperlakukan sementara dan dicoba ulang (T-18, T-19).
+- Jabatan bukan JF tidak dipetakan dan tidak diusulkan ke referensi JF (T-16).
+- Pencarian referensi lewat alias DSB; kode terisi saat teks berupa alias.
+- Kunci idempoten panjang diringkas (awalan + hash) agar tidak bertabrakan.
+
+### Security
+- Halaman publik hanya agregat: NIP tampil 4 digit akhir, nama pada sertifikat tersamar, tanpa data per orang (ADR 0003).
+- Header keamanan (CSP, `X-Frame-Options`, dan lain-lain) lewat middleware `SecurityHeaders`.
+- Pembatas laju pada semua rute publik yang menerima input; reCAPTCHA opsional dan honeypot.
+- Token koneksi DSB terenkripsi di basis data; log panggilan tanpa token dan tanpa isi.
