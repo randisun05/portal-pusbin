@@ -90,7 +90,7 @@ Pengunjung ─► POST /chat/ask (throttle 12/menit) ─► FaqController
    ─► PengaturanChat::current()->provider  (claude | gemini)
    ─► AiChatService atau GeminiChatService  (konteks: FAQ, Pengetahuan aktif, Repository JDIH)
    ─► penyedia AI ─► jawaban teks
-   gagal / kunci kosong ─► null ─► FaqController jatuh ke pencarian kata kunci FAQ
+   gagal / kunci kosong ─► {"answer": null} ─► widget chat di peramban mencari kata kunci di FAQ yang dimuat halaman
 ```
 
 Detail dan batasan: `AI_ENGINE_SPEC.md`.

@@ -16,11 +16,11 @@ Pengunjung dapat bertanya lewat chat. Jawaban dihasilkan penyedia AI eksternal (
 
 ## Keputusan (kondisi kode saat ini, **[FAKTA]**)
 
-Opsi 3. `FaqController::ask` memilih penyedia dari `PengaturanChat::current()->provider`; layanan mengembalikan `null` bila kunci kosong atau pemanggilan gagal, lalu controller memakai pencarian kata kunci FAQ. Batas 12 permintaan per menit per IP. Maksimal 512 token keluaran. Gemini mendukung sampai 5 kunci bergantian (`GeminiKeyPool`, anggaran 25 detik total, 15 detik per percobaan).
+Opsi 3. `FaqController::ask` memilih penyedia dari `PengaturanChat::current()->provider`; layanan mengembalikan `null` bila kunci kosong atau pemanggilan gagal; controller mengembalikan `{"answer": null}` dan widget chat di peramban jatuh ke pencarian kata kunci pada FAQ dan basis pengetahuan yang sudah dimuat di halaman (`chat-widget.blade.php`). Batas 12 permintaan per menit per IP. Maksimal 512 token keluaran. Gemini mendukung sampai 5 kunci bergantian (`GeminiKeyPool`, anggaran 25 detik total, 15 detik per percobaan).
 
 ## Risiko terbuka (perlu keputusan pengguna)
 
-1. **Konteks dikirim ke pihak luar.** Konteks mencakup dokumen Repository "baik yang dipublikasikan maupun yang internal" (komentar di `AiChatService`). Dokumen internal terkirim ke layanan AI publik, padahal aturan ekosistem melarang data pribadi dan bank soal dikirim ke layanan AI publik. Usul: batasi ke dokumen terbit.
+1. **Konteks dikirim ke pihak luar.** Konteks mencakup SEMUA dokumen Repository tanpa filter status terbit (`Jdihjfk::select(...)->get()` di `FaqController`; komentar `AiChatService` menyebut "baik yang dipublikasikan maupun yang internal"). Dokumen internal terkirim ke layanan AI publik, padahal aturan ekosistem melarang data pribadi dan bank soal dikirim ke layanan AI publik. Usul: batasi ke dokumen terbit.
 2. **Pertanyaan pengunjung dikirim apa adanya.** Tidak ada penyaringan NIP, nama, atau surel di dalam pertanyaan sebelum dikirim. Usul: saring pola NIP 18 digit dan alamat surel.
 3. **Model dan prompt tertanam di kode.** Model Claude ditulis langsung di `AiChatService` dan prompt sistem diduplikasi di dua kelas. Usul: pindahkan ke satu tempat yang bisa diatur dan tercatat.
 
