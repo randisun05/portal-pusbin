@@ -22,14 +22,17 @@ class KonteksChat
     }
 
     /**
-     * Samarkan NIP (18 digit, boleh berspasi/bertitik) dan alamat surel
+     * Samarkan NIP (18 digit, boleh berspasi/bertitik), nomor HP Indonesia, dan alamat surel
      * sebelum teks keluar ke atau masuk dari layanan AI publik.
      */
     public static function samarkan(string $teks): string
     {
         $teks = preg_replace('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', '[surel disamarkan]', $teks);
 
-        return preg_replace('/(?<!\d)\d{8}[ .\-]?\d{6}[ .\-]?\d[ .\-]?\d{3}(?!\d)/', '[NIP disamarkan]', $teks);
+        $teks = preg_replace('/(?<!\d)\d{8}[ .\-]?\d{6}[ .\-]?\d[ .\-]?\d{3}(?!\d)/', '[NIP disamarkan]', $teks);
+
+        // Nomor HP Indonesia: +62/62/08 diikuti digit, boleh spasi atau strip.
+        return preg_replace('/(?<![\d+])(?:\+62|62|0)[ \-]?8\d(?:[ \-]?\d){7,11}(?!\d)/', '[HP disamarkan]', $teks);
     }
 
     public static function promptSistem(Collection $faqs, ?Collection $repository, ?Collection $knowledge): string

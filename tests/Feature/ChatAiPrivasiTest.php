@@ -25,6 +25,21 @@ class ChatAiPrivasiTest extends TestCase
         $this->assertStringContainsString('[surel disamarkan]', $t);
     }
 
+    public function test_samarkan_nomor_hp()
+    {
+        foreach (['081234567890', '0812-3456-7890', '+62 812 3456 7890', '6281234567890', '0857 1234 5678'] as $hp) {
+            $t = KonteksChat::samarkan("Hubungi saya di {$hp} segera");
+            $this->assertSame('Hubungi saya di [HP disamarkan] segera', $t, $hp);
+        }
+    }
+
+    public function test_tahun_pasal_dan_angka_lain_tidak_disamarkan()
+    {
+        foreach (['Tahun 2026', 'Pasal 8 ayat 12', 'PermenPAN 08 Tahun 2021', 'Kode 0812', 'Telepon kantor 021 5555 1234', 'Jumlah 1234567890123'] as $t) {
+            $this->assertSame($t, KonteksChat::samarkan($t), $t);
+        }
+    }
+
     public function test_angka_biasa_tidak_disamarkan()
     {
         $this->assertSame('Kuota 2026 ada 120 orang', KonteksChat::samarkan('Kuota 2026 ada 120 orang'));

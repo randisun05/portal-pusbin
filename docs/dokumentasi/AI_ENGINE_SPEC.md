@@ -38,7 +38,7 @@ Asisten virtual Direktorat JF MASN, menjawab singkat, sopan, Bahasa Indonesia, b
 
 | Data | Dikirim? | Catatan |
 |---|---|---|
-| Pertanyaan pengunjung | Ya, setelah NIP 18 digit dan surel disamarkan (`KonteksChat::samarkan`); keluaran model juga disamarkan. Widget menampilkan peringatan jangan memasukkan data pribadi | **[FAKTA]**; pola lain (nama, nomor HP) belum disaring |
+| Pertanyaan pengunjung | Ya, setelah NIP 18 digit, nomor HP Indonesia, dan surel disamarkan (`KonteksChat::samarkan`); keluaran model juga disamarkan. Widget menampilkan peringatan jangan memasukkan data pribadi | **[FAKTA]**; nama sengaja tidak disaring (keputusan pengguna 2026-12-06), cukup peringatan di widget |
 | FAQ | Ya, semua | konten publik |
 | Basis pengetahuan aktif | Ya | konten admin |
 | Dokumen Repository JDIH (judul dan deskripsi) | Ya, hanya berstatus terbit (`Jdihjfk::published()`) | **[FAKTA]** |
@@ -47,7 +47,7 @@ Asisten virtual Direktorat JF MASN, menjawab singkat, sopan, Bahasa Indonesia, b
 ## 5. Risiko terbuka (keputusan pengguna diperlukan; lihat ADR 0008)
 
 1. **[TERTANGANI 2026-12-06]** (dulu RISIKO 1) Dokumen Repository yang internal ikut menjadi konteks dan terkirim ke layanan AI publik. Aturan ekosistem melarang data pribadi dan bank soal dikirim ke layanan AI publik. Usul kecil: kirim hanya dokumen `published`.
-2. **[TERTANGANI SEBAGIAN 2026-12-06]** (dulu RISIKO 2; NIP dan surel disaring, nama/HP belum) Pertanyaan pengunjung dikirim tanpa penyaringan. Pengunjung bisa mengetik NIP, nama, atau surel. Usul kecil: saring pola 18 digit dan alamat surel sebelum dikirim, dan tampilkan pemberitahuan di jendela chat bahwa pertanyaan diproses layanan pihak ketiga.
+2. **[TERTANGANI 2026-12-06]** (dulu RISIKO 2; NIP, HP, dan surel disamarkan; nama tidak disaring atas keputusan pengguna) Pertanyaan pengunjung dikirim tanpa penyaringan. Pengunjung bisa mengetik NIP, nama, atau surel. Usul kecil: saring pola 18 digit dan alamat surel sebelum dikirim, dan tampilkan pemberitahuan di jendela chat bahwa pertanyaan diproses layanan pihak ketiga.
 3. **[TERTANGANI 2026-12-06]** (dulu RISIKO 3) Model Claude tertanam di kode dan prompt diduplikasi di dua kelas; perubahan satu sisi membuat perilaku dua penyedia berbeda (logic drift). Usul kecil: satu kelas pembangun prompt bersama dan model dari konfigurasi.
 4. **[RISIKO 4]** Jawaban AI tidak diberi tanda bahwa ini jawaban otomatis dan tidak ada jalur pelaporan jawaban keliru. **[ASUMSI]** perlu dicek di tampilan chat; belum diuji di peramban.
 5. **[RISIKO 5]** Pemilik kunci, kuota, biaya, dan kebijakan penyimpanan data di sisi penyedia tidak tercatat di repo. **[PERLU DILENGKAPI TIM]**

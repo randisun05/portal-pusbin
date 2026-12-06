@@ -20,7 +20,7 @@ Opsi 3. `FaqController::ask` memilih penyedia dari `PengaturanChat::current()->p
 
 ## Risiko (semua ditangani 2026-12-06)
 
-Penanganan: (1) hanya dokumen `published` masuk konteks; (2) NIP 18 digit dan surel disamarkan pada pertanyaan dan jawaban, widget memberi peringatan, pola nama dan nomor HP belum disaring; (3) prompt, batas token, dan nama model ada di `app/Services/Chat/KonteksChat.php`, model Claude dapat diatur lewat `ANTHROPIC_MODEL`; tambahan: server mencoba penyedia lain bila penyedia utama gagal. Teks asli risiko:
+Penanganan: (1) hanya dokumen `published` masuk konteks; (2) NIP 18 digit, nomor HP Indonesia (+62/62/08), dan surel disamarkan pada pertanyaan dan jawaban, widget memberi peringatan; nama tidak disaring atas keputusan pengguna 2026-12-06 (cukup peringatan); (3) prompt, batas token, dan nama model ada di `app/Services/Chat/KonteksChat.php`, model Claude dapat diatur lewat `ANTHROPIC_MODEL`; tambahan: server mencoba penyedia lain bila penyedia utama gagal. Teks asli risiko:
 
 1. **Konteks dikirim ke pihak luar.** Konteks mencakup SEMUA dokumen Repository tanpa filter status terbit (`Jdihjfk::select(...)->get()` di `FaqController`; komentar `AiChatService` menyebut "baik yang dipublikasikan maupun yang internal"). Dokumen internal terkirim ke layanan AI publik, padahal aturan ekosistem melarang data pribadi dan bank soal dikirim ke layanan AI publik. Usul: batasi ke dokumen terbit.
 2. **Pertanyaan pengunjung dikirim apa adanya.** Tidak ada penyaringan NIP, nama, atau surel di dalam pertanyaan sebelum dikirim. Usul: saring pola NIP 18 digit dan alamat surel.
