@@ -6,7 +6,12 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ## [Unreleased]
 
-Belum ada perubahan setelah baseline.
+### Security
+- Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
+
+### Changed
+- Prompt, batas token, dan nama model chat AI disatukan di `KonteksChat`; model Claude dapat diatur lewat `ANTHROPIC_MODEL`.
+- Bila penyedia chat utama gagal, server mencoba penyedia lain sebelum jatuh ke pencarian FAQ di peramban.
 
 ## [0.1.0] - 2026-12-06
 

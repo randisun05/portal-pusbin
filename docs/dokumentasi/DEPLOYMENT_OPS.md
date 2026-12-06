@@ -58,7 +58,7 @@ Sumber: `.env.example` dan `env()` di `config/*`. Isi hanya di `.env` (tidak mas
 ### AI dan anti-spam
 | Variabel | Fungsi |
 |---|---|
-| `ANTHROPIC_API_KEY` | Kunci penyedia Claude untuk chat. Kosong = fallback ke pencarian FAQ |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Kunci penyedia Claude untuk chat (kosong = fallback ke penyedia lain lalu pencarian FAQ); nama model (opsional) |
 | `GEMINI_API_KEY`, `GEMINI_API_KEY_1` sampai `GEMINI_API_KEY_5` | Satu sampai lima kunci Gemini, dipakai bergantian |
 | `GEMINI_MODEL` | Nama model Gemini |
 | `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | reCAPTCHA v2 untuk formulir publik; kosong = hanya honeypot |
