@@ -23,24 +23,31 @@ class FaqController extends Controller
 
     /**
      * Endpoint chat widget: coba jawab dengan AI (jika API key tersedia),
-     * jika tidak dikembalikan null agar widget jatuh kembali ke pencarian
-     * kata kunci FAQ di sisi klien. Provider AI (Claude/Gemini) dipilih
+     * jika gagal dicoba penyedia lain, dan bila semua gagal dikembalikan null
+     * agar widget jatuh kembali ke pencarian kata kunci FAQ di sisi klien. Provider AI (Claude/Gemini) dipilih
      * lewat menu Admin > Pengaturan Chat AI.
      */
     public function ask(Request $request, AiChatService $claudeChat, GeminiChatService $geminiChat)
     {
         $request->validate(['question' => 'required|string|max:500']);
 
-        $service = PengaturanChat::current()->provider === PengaturanChat::PROVIDER_GEMINI
-            ? $geminiChat
-            : $claudeChat;
+        $utama = PengaturanChat::current()->provider === PengaturanChat::PROVIDER_GEMINI
+            ? [$geminiChat, $claudeChat]
+            : [$claudeChat, $geminiChat];
 
-        $answer = $service->answer(
-            $request->input('question'),
-            Faq::select('pertanyaan', 'jawaban')->get(),
-            Jdihjfk::select('title', 'deskripsi')->get(),
-            Pengetahuan::active()->get(['judul', 'isi', 'kata_kunci'])
-        );
+        $faqs = Faq::select('pertanyaan', 'jawaban')->get();
+        // Hanya dokumen berstatus terbit yang boleh keluar ke layanan AI publik.
+        $repository = Jdihjfk::published()->select('title', 'deskripsi')->get();
+        $knowledge = Pengetahuan::active()->get(['judul', 'isi', 'kata_kunci']);
+
+        // Penyedia utama dulu; bila gagal/kunci kosong, coba penyedia lain.
+        $answer = null;
+        foreach ($utama as $service) {
+            $answer = $service->answer($request->input('question'), $faqs, $repository, $knowledge);
+            if ($answer !== null && $answer !== '') {
+                break;
+            }
+        }
 
         return response()->json(['answer' => $answer]);
     }

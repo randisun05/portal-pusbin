@@ -27,6 +27,7 @@
     #pkChatForm { display: flex; border-top: 1px solid #eceff3; }
     #pkChatInput { flex: 1; border: 0; padding: 12px 14px; font-size: .88rem; }
     #pkChatInput:focus { outline: none; }
+    .pk-chat-note { font-size: 11px; color: #6b7280; padding: 4px 12px; background: #f9fafb; border-top: 1px solid #eee; }
     #pkChatForm button { border: 0; background: var(--accent-color, #b5261f); color: #fff; padding: 0 18px; }
 </style>
 
@@ -40,6 +41,7 @@
     <div id="pkChatBody">
         <div class="pk-chat-bubble pk-chat-bot">Halo! Ada yang bisa kami bantu? Silakan ketik pertanyaan Anda, atau lihat halaman <a href="/faq" target="_blank">FAQ</a> lengkap kami.</div>
     </div>
+    <div class="pk-chat-note">Jangan memasukkan data pribadi (NIP, surel, nomor HP). Pertanyaan diproses layanan AI pihak ketiga.</div>
     <form id="pkChatForm">
         <input type="text" id="pkChatInput" placeholder="Tulis pertanyaan..." autocomplete="off">
         <button type="submit"><i class="bi bi-send-fill"></i></button>
