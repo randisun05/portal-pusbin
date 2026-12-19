@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\IntegrasiDataset;
 use App\Models\IntegrasiOutbox;
 use App\Models\Pengaturan;
+use App\Services\Pusbin\Paket;
 use App\Services\Pusbin\PusbinClient;
 use Illuminate\Console\Command;
 
@@ -44,6 +45,10 @@ class IntegrasiRekonsiliasi extends Command
         }
         Pengaturan::simpan('integrasi.rekonsiliasi', ['waktu' => now()->toIso8601String(), 'dataset' => $hasil], 'json');
 
-        return collect($hasil)->every(fn ($h) => $h['cocok']) ? self::SUCCESS : self::FAILURE;
+        $cocok = collect($hasil)->every(fn ($h) => $h['cocok']);
+        // Catatan untuk integrasi:cek (paket 2.1.0): ringkasan tanpa data pribadi.
+        Paket::catatRekonsiliasi($cocok, collect($hasil)->map(fn ($h, $k) => $k.' '.(isset($h['dsb_diterima']) ? $h['dsb_diterima'].' = '.$h['por_diterima'] : 'gagal diambil'))->implode(', ') ?: 'tidak ada dataset aktif');
+
+        return $cocok ? self::SUCCESS : self::FAILURE;
     }
 }

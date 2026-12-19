@@ -27,5 +27,12 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="ANTHROPIC_API_KEY" value=""/>
+        <env name="GEMINI_API_KEY" value=""/>
+        <env name="GEMINI_API_KEY_1" value=""/>
+        <env name="GEMINI_API_KEY_2" value=""/>
+        <env name="GEMINI_API_KEY_3" value=""/>
+        <env name="GEMINI_API_KEY_4" value=""/>
+        <env name="GEMINI_API_KEY_5" value=""/>
     </php>
 </phpunit>
