@@ -28,7 +28,16 @@ class IntegrasiOutbox extends Model
         'payload' => 'array',
         'jadwal_berikut' => 'datetime',
         'terkirim_pada' => 'datetime',
+        'diselesaikan_pada' => 'datetime',
     ];
+
+    /** Status yang boleh ditandai selesai (paket 2.2.0). Penanda tidak mengubah status. */
+    public const STATUS_BOLEH_SELESAI = ['sebagian', 'gagal'];
+
+    public function ditandaiSelesai(): bool
+    {
+        return $this->diselesaikan_pada !== null;
+    }
 
     public function bolehDikirimUlang(): bool
     {

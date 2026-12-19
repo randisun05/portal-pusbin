@@ -35,10 +35,10 @@ class AdminStatusIntegrasiController extends Controller
         $jumlahBelumLengkap = (clone $belumLengkap)->count();
 
         // Kiriman bermasalah 7 hari terakhir; yang lebih lama sudah digantikan kiriman data terbaru.
-        $bermasalah = IntegrasiOutbox::where('updated_at', '>=', now()->subDays(7))
+        $bermasalah = IntegrasiOutbox::whereNull('diselesaikan_pada')->where('updated_at', '>=', now()->subDays(7))
             ->where(fn ($q) => $q->whereIn('status', ['ditolak', 'sebagian'])->orWhere(fn ($w) => $w->where('status', 'gagal')->whereNull('jadwal_berikut')))
             ->latest('id')->get(['id', 'dataset', 'status', 'galat_terakhir']);
-        $tertunda = IntegrasiOutbox::where('status', 'gagal')->whereNotNull('jadwal_berikut')->count();
+        $tertunda = IntegrasiOutbox::whereNull('diselesaikan_pada')->where('status', 'gagal')->whereNotNull('jadwal_berikut')->count();
 
         $hariIni = IntegrasiOutbox::whereDate('terkirim_pada', today());
         $terakhir = IntegrasiOutbox::max('terkirim_pada');
@@ -120,7 +120,7 @@ class AdminStatusIntegrasiController extends Controller
         if ($terakhir && $terakhir->gt(now()->subDays($batas))) {
             return null;
         }
-        $antre = IntegrasiOutbox::whereIn('status', ['menunggu', 'gagal'])->exists();
+        $antre = IntegrasiOutbox::whereNull('diselesaikan_pada')->whereIn('status', ['menunggu', 'gagal'])->exists();
         $perubahan = collect(['kegiatans', 'absensis', 'konsultasis'])->map(fn ($t) => DB::table($t)->max('updated_at'))->filter()->max();
         $adaPerubahan = $perubahan && (! $terakhir || Carbon::parse($perubahan)->gt($terakhir));
         if (! $antre && ! $adaPerubahan) {

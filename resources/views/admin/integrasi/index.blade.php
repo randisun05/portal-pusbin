@@ -146,6 +146,10 @@
                 @foreach (['menunggu', 'terkirim', 'sebagian', 'gagal', 'ditolak'] as $s)
                     <a href="/admin/integrasi?tab=outbox&status={{ $s }}" class="btn btn-sm {{ $status === $s ? 'btn-secondary' : 'btn-outline-secondary' }}">{{ ucfirst($s) }} ({{ $ringkas[$s] ?? 0 }})</a>
                 @endforeach
+                <a href="/admin/integrasi?tab=outbox&status=selesai" class="btn btn-sm {{ $status === 'selesai' ? 'btn-secondary' : 'btn-outline-secondary' }}">Ditandai selesai ({{ $jumlahSelesai ?? 0 }})</a>
+                @if ($jumlahSelesai ?? 0)
+                    <span class="small text-muted ms-2">{{ $jumlahSelesai }} ditandai selesai (riwayat, tidak diperingatkan)</span>
+                @endif
             </div>
             <div class="table-responsive">
             <table class="table table-bordered table-sm align-middle">
@@ -156,14 +160,24 @@
                         <td>{{ $o->id }}</td>
                         <td><code>{{ $o->dataset }}</code></td>
                         <td>{{ $o->jumlah_item }}</td>
-                        <td>{{ $o->status }}</td>
+                        <td>{{ $o->status }}@if ($o->ditandaiSelesai())
+                            <div class="text-success small">selesai ({{ $o->catatan_selesai }})<div class="text-muted">{{ $o->diselesaikan_oleh }} · {{ $o->diselesaikan_pada?->format('d-m-Y H:i') }}</div></div>@endif</td>
                         <td>{{ $o->percobaan }}</td>
                         <td>{{ $o->diterima ?? '-' }} / {{ $o->ditolak ?? '-' }}</td>
                         <td>{{ $o->jadwal_berikut?->format('d-m-Y H:i') ?? '-' }}</td>
                         <td class="small" style="white-space: pre-line; max-width: 360px">{{ \Illuminate\Support\Str::limit($o->galat_terakhir, 400) }}</td>
                         <td>
-                            @if ($o->bolehDikirimUlang())
+                            @if ($o->bolehDikirimUlang() && ! $o->ditandaiSelesai())
                                 <form action="/admin/integrasi/outbox/{{ $o->id }}/kirim-ulang" method="POST">@csrf<button class="btn btn-sm btn-outline-primary">Kirim ulang</button></form>
+                            @endif
+                            @if (in_array($o->status, \App\Models\IntegrasiOutbox::STATUS_BOLEH_SELESAI, true) && ! $o->ditandaiSelesai())
+                                <form action="/admin/integrasi/outbox/{{ $o->id }}/selesai" method="POST" class="mt-1" onsubmit="return confirm('Tandai batch #{{ $o->id }} selesai? Peringatannya akan tertutup; baris tetap tersimpan dan tidak dikirim ulang.')">@csrf
+                                    <label for="catatan{{ $o->id }}" class="form-label small mb-1">Alasan menandai selesai (wajib, minimal 10 huruf)</label>
+                                    <input type="text" id="catatan{{ $o->id }}" name="catatan" class="form-control form-control-sm mb-1 @if ($errors->has('catatan') && old('_outbox') == $o->id) is-invalid @endif" maxlength="500" required>
+                                    <input type="hidden" name="_outbox" value="{{ $o->id }}">
+                                    @if ($errors->has('catatan') && old('_outbox') == $o->id)<div class="text-danger small">{{ $errors->first('catatan') }}</div>@endif
+                                    <button class="btn btn-sm btn-outline-success">Tandai selesai</button>
+                                </form>
                             @endif
                         </td>
                     </tr>

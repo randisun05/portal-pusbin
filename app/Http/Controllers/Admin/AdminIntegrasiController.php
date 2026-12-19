@@ -41,9 +41,11 @@ class AdminIntegrasiController extends Controller
         } elseif ($tab === 'outbox') {
             $status = $request->query('status');
             $data['status'] = $status;
-            $data['ringkas'] = IntegrasiOutbox::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
-            $data['outbox'] = IntegrasiOutbox::when($status, fn ($q) => $q->where('status', $status))
-                ->latest('id')->paginate(25, ['id', 'dataset', 'idempotency_key', 'jumlah_item', 'status', 'percobaan', 'jadwal_berikut', 'diterima', 'ditolak', 'galat_terakhir', 'terkirim_pada', 'created_at'])
+            // Baris yang ditandai selesai dipisah (filter "selesai") agar tidak ikut hitungan status bermasalah.
+            $data['ringkas'] = IntegrasiOutbox::whereNull('diselesaikan_pada')->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+            $data['jumlahSelesai'] = IntegrasiOutbox::whereNotNull('diselesaikan_pada')->count();
+            $data['outbox'] = IntegrasiOutbox::when($status === 'selesai', fn ($q) => $q->whereNotNull('diselesaikan_pada'), fn ($q) => $q->when($status, fn ($w) => $w->where('status', $status)->whereNull('diselesaikan_pada')))
+                ->latest('id')->paginate(25, ['id', 'dataset', 'idempotency_key', 'jumlah_item', 'status', 'percobaan', 'jadwal_berikut', 'diterima', 'ditolak', 'galat_terakhir', 'terkirim_pada', 'created_at', 'diselesaikan_pada', 'diselesaikan_oleh', 'catatan_selesai'])
                 ->withQueryString();
         } elseif ($tab === 'referensi') {
             $data['jenis'] = ReferensiJenis::withCount(['items', 'alias'])->orderBy('kode')->get();
@@ -149,6 +151,21 @@ class AdminIntegrasiController extends Controller
         KirimKePusbin::dispatch($outbox->id);
 
         return back()->with('success', "Batch #{$outbox->id} diantrekan ulang.");
+    }
+
+    /** Paket 2.2.0: tutup peringatan baris sebagian/gagal dengan catatan alasan. Tidak menghapus, tidak mengubah status, tidak mengirim ulang. */
+    public function tandaiSelesai(Request $request, IntegrasiOutbox $outbox, Outbox $layanan)
+    {
+        $d = $request->validate(['catatan' => ['required', 'string', 'max:500']]);
+        $oleh = $request->user();
+        try {
+            $layanan->tandaiSelesai($outbox, $d['catatan'], (string) ($oleh?->name ?? $oleh?->getAuthIdentifier() ?? 'tidak diketahui'));
+        } catch (\InvalidArgumentException $e) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['catatan' => $e->getMessage()]);
+        }
+        \Illuminate\Support\Facades\Log::info('Integrasi: outbox ditandai selesai', ['outbox' => $outbox->id, 'dataset' => $outbox->dataset, 'oleh' => $outbox->diselesaikan_oleh]);
+
+        return back()->with('success', "Batch #{$outbox->id} ditandai selesai. Baris tetap tersimpan sebagai riwayat.");
     }
 
     public function sinkronReferensi()

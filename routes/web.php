@@ -110,6 +110,7 @@ Route::prefix('admin')->group(function() {
             Route::post('/dataset/{dataset}/kirim', 'kirimDataset');
             Route::post('/dataset/{dataset}/backfill', 'backfillDataset');
             Route::post('/outbox/{outbox}/kirim-ulang', 'kirimUlang');
+            Route::post('/outbox/{outbox}/selesai', 'tandaiSelesai');
             Route::post('/referensi/sinkron', 'sinkronReferensi');
         });
 
