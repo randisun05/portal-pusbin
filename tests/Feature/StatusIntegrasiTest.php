@@ -63,6 +63,43 @@ class StatusIntegrasiTest extends TestCase
         $this->assertSame('terpetakan', $peta->fresh()->status);
     }
 
+    public function test_peringatan_kiriman_lama_bila_ada_yang_tertahan()
+    {
+        ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'x', 'timeout' => 5, 'is_active' => true, 'last_status' => 200]);
+        $dasar = ['payload' => ['items' => []], 'jumlah_item' => 1, 'diterima' => 1];
+        IntegrasiOutbox::create($dasar + ['dataset' => 'konsultasi', 'idempotency_key' => 'lama', 'status' => 'terkirim', 'terkirim_pada' => now()->subDays(19)]);
+        IntegrasiOutbox::create($dasar + ['dataset' => 'konsultasi', 'idempotency_key' => 'baru', 'status' => 'menunggu']);
+        $admin = $this->pengguna(['lihat-status-integrasi']);
+
+        $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()
+            ->assertSee('Data terakhir terkirim 19 hari lalu; periksa penjadwal (integrasi:kirim).')
+            ->assertSee('Terhubung ke Dashboard, tetapi data lama belum terkirim')
+            ->assertSee('bg-warning', false);
+    }
+
+    public function test_tanpa_peringatan_bila_tidak_ada_yang_tertahan()
+    {
+        ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'x', 'timeout' => 5, 'is_active' => true, 'last_status' => 200]);
+        IntegrasiOutbox::create(['payload' => ['items' => []], 'jumlah_item' => 1, 'diterima' => 1, 'dataset' => 'konsultasi', 'idempotency_key' => 'lama', 'status' => 'terkirim', 'terkirim_pada' => now()->subDays(19)]);
+
+        $this->actingAs($this->pengguna(['lihat-status-integrasi']))->get('/admin/status-integrasi')->assertOk()
+            ->assertDontSee('periksa penjadwal')->assertSee('Tidak ada yang perlu dikerjakan');
+    }
+
+    public function test_batas_hari_dapat_diatur_dan_kiriman_baru_tidak_diperingatkan()
+    {
+        ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'x', 'timeout' => 5, 'is_active' => true, 'last_status' => 200]);
+        $dasar = ['payload' => ['items' => []], 'jumlah_item' => 1, 'diterima' => 1];
+        IntegrasiOutbox::create($dasar + ['dataset' => 'konsultasi', 'idempotency_key' => 'a', 'status' => 'terkirim', 'terkirim_pada' => now()->subDays(5)]);
+        IntegrasiOutbox::create($dasar + ['dataset' => 'konsultasi', 'idempotency_key' => 'b', 'status' => 'menunggu']);
+        $admin = $this->pengguna(['lihat-status-integrasi', 'kelola-integrasi']);
+
+        $this->actingAs($admin)->get('/admin/status-integrasi')->assertSee('5 hari lalu');
+        $this->actingAs($admin)->put('/admin/integrasi/koneksi', ['base_url' => 'https://dsb.test', 'timeout' => 5, 'log_retensi_hari' => 90, 'peringatan_kirim_hari' => 10])->assertSessionHasNoErrors();
+        $this->assertSame(10, (int) \App\Models\Pengaturan::nilai('integrasi.peringatan_kirim_hari'));
+        $this->actingAs($admin)->get('/admin/status-integrasi')->assertDontSee('periksa penjadwal');
+    }
+
     public function test_uji_sambungan_gagal_tanpa_galat_teknis()
     {
         ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'pusbin_rahasia', 'timeout' => 5, 'is_active' => true]);

@@ -58,6 +58,10 @@
                     <label for="log_retensi_hari" class="form-label">Simpan log dan outbox terkirim selama (hari)</label>
                     <input type="number" class="form-control" id="log_retensi_hari" name="log_retensi_hari" min="1" max="3650" required value="{{ old('log_retensi_hari', $retensi) }}">
                 </div>
+                <div class="mb-3">
+                    <label for="peringatan_kirim_hari" class="form-label">Beri peringatan di Status Integrasi bila data terakhir terkirim lebih dari (hari)</label>
+                    <input type="number" class="form-control" id="peringatan_kirim_hari" name="peringatan_kirim_hari" min="1" max="365" value="{{ old('peringatan_kirim_hari', $batasKirim) }}">
+                </div>
                 <div class="form-check form-switch mb-3">
                     <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ old('is_active', $koneksi->is_active ?? true) ? 'checked' : '' }}>
                     <label class="form-check-label" for="is_active">Aktif (matikan untuk menghentikan semua kiriman)</label>

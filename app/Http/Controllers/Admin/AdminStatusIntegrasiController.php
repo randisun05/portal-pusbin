@@ -7,9 +7,11 @@ use App\Models\ApiConnection;
 use App\Models\IntegrasiOutbox;
 use App\Models\Kegiatan;
 use App\Models\ReferensiJenis;
+use App\Models\Pengaturan;
 use App\Models\ReferensiPetaLokal;
 use App\Services\Pusbin\PusbinClient;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -18,6 +20,8 @@ use Illuminate\Support\Str;
  */
 class AdminStatusIntegrasiController extends Controller
 {
+    private const BATAS_KIRIM_HARI = 3;
+
     private const NAMA_DATA = [
         'kegiatan-pembinaan' => 'data kegiatan', 'peserta-pembinaan' => 'data peserta', 'konsultasi' => 'data konsultasi',
         'survei-kepuasan' => 'hasil survei', 'referensi-usulan' => 'usulan nama baru',
@@ -45,6 +49,10 @@ class AdminStatusIntegrasiController extends Controller
             $tindakan[] = 'Sebagian '.(self::NAMA_DATA[$kode] ?? $kode).' belum diterima Dashboard ('.$baris->count().' kiriman)'
                 .$this->alasan($baris->first()->galat_terakhir).'. Perbaiki datanya, atau minta pengelola teknis memeriksa menu Lanjutan.';
         }
+        $kirimLama = $this->peringatanKirimLama($terakhir ? Carbon::parse($terakhir) : null);
+        if ($kirimLama) {
+            array_unshift($tindakan, $kirimLama);
+        }
         if ($menunggu) {
             $tindakan[] = "{$menunggu} nama instansi/jabatan belum dikenali Dashboard: pilih padanannya di bawah.";
         }
@@ -54,7 +62,7 @@ class AdminStatusIntegrasiController extends Controller
 
         return view('admin.integrasi.status', [
             'title' => 'Status Integrasi',
-            'lampu' => $this->lampu($koneksi),
+            'lampu' => $this->lampu($koneksi, (bool) $kirimLama),
             'koneksi' => $koneksi,
             'terakhir' => $terakhir ? Carbon::parse($terakhir) : null,
             'diterima' => (int) (clone $hariIni)->sum('diterima'),
@@ -81,7 +89,7 @@ class AdminStatusIntegrasiController extends Controller
     }
 
     /** @return array{0: string, 1: string} [warna Bootstrap, kalimat] — dari catatan panggilan terakhir, tanpa memanggil Dashboard. */
-    private function lampu(?ApiConnection $k): array
+    private function lampu(?ApiConnection $k, bool $kirimLama = false): array
     {
         if (! $k || ! $k->base_url || ! $k->token) {
             return ['danger', 'Belum disambungkan ke Dashboard'];
@@ -93,9 +101,35 @@ class AdminStatusIntegrasiController extends Controller
             return ['warning', 'Belum pernah dicoba: tekan "Uji sambungan"'];
         }
 
-        return $k->last_status >= 200 && $k->last_status < 300
-            ? ['success', 'Terhubung ke Dashboard']
-            : ['danger', 'Panggilan terakhir ke Dashboard gagal'];
+        if ($k->last_status >= 200 && $k->last_status < 300) {
+            return $kirimLama ? ['warning', 'Terhubung ke Dashboard, tetapi data lama belum terkirim'] : ['success', 'Terhubung ke Dashboard'];
+        }
+
+        return ['danger', 'Panggilan terakhir ke Dashboard gagal'];
+    }
+
+    /**
+     * Peringatan bila ada yang perlu dikirim tetapi kiriman berhasil terakhir sudah lebih tua dari batas hari
+     * (pengaturan `integrasi.peringatan_kirim_hari`, bawaan 3). "Perlu dikirim" = ada kiriman menunggu/gagal di outbox,
+     * atau ada data kegiatan/peserta/konsultasi yang diubah setelah kiriman berhasil terakhir. Outbox kosong dan tidak
+     * ada perubahan baru = tidak ada peringatan (tidak ada yang tertahan).
+     */
+    private function peringatanKirimLama(?Carbon $terakhir): ?string
+    {
+        $batas = max(1, (int) Pengaturan::nilai('integrasi.peringatan_kirim_hari', self::BATAS_KIRIM_HARI));
+        if ($terakhir && $terakhir->gt(now()->subDays($batas))) {
+            return null;
+        }
+        $antre = IntegrasiOutbox::whereIn('status', ['menunggu', 'gagal'])->exists();
+        $perubahan = collect(['kegiatans', 'absensis', 'konsultasis'])->map(fn ($t) => DB::table($t)->max('updated_at'))->filter()->max();
+        $adaPerubahan = $perubahan && (! $terakhir || Carbon::parse($perubahan)->gt($terakhir));
+        if (! $antre && ! $adaPerubahan) {
+            return null;
+        }
+
+        return $terakhir
+            ? 'Data terakhir terkirim '.$terakhir->diffInDays(now()).' hari lalu; periksa penjadwal (integrasi:kirim).'
+            : 'Belum ada data yang pernah terkirim ke Dashboard; periksa penjadwal (integrasi:kirim).';
     }
 
     /** Alasan singkat dari jawaban Dashboard (hanya bila berupa daftar galat per data). */

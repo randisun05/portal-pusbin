@@ -32,6 +32,7 @@ class AdminIntegrasiController extends Controller
             'title' => 'Integrasi: Lanjutan', 'tab' => $tab,
             'koneksi' => ApiConnection::firstWhere('key', 'pusbin'),
             'retensi' => (int) Pengaturan::nilai('integrasi.log_retensi_hari', 90),
+            'batasKirim' => (int) Pengaturan::nilai('integrasi.peringatan_kirim_hari', 3),
         ];
 
         if ($tab === 'dataset') {
@@ -61,8 +62,12 @@ class AdminIntegrasiController extends Controller
             'timeout' => 'required|integer|min:1|max:120',
             'is_active' => 'nullable|boolean',
             'log_retensi_hari' => 'required|integer|min:1|max:3650',
+            'peringatan_kirim_hari' => 'nullable|integer|min:1|max:365',
         ]);
         Pengaturan::simpan('integrasi.log_retensi_hari', (int) $v['log_retensi_hari'], 'angka', $request->user()->id);
+        if (filled($v['peringatan_kirim_hari'] ?? null)) {
+            Pengaturan::simpan('integrasi.peringatan_kirim_hari', (int) $v['peringatan_kirim_hari'], 'angka', $request->user()->id);
+        }
 
         $k = ApiConnection::firstOrNew(['key' => 'pusbin']);
         $k->base_url = rtrim(preg_replace('#/api/v1/?$#', '', $v['base_url']), '/');
