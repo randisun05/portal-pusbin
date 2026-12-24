@@ -8,6 +8,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ### Added
 - **POR-M11 (24 Des 2026):** tombol **Sambungkan** di Status Integrasi: alamat dan token Dashboard ditempel sekali, sisanya (izin, acuan, kirim, ambil, pencocokan) berjalan berurutan dan berhenti dengan satu pesan perbaikan bila gagal. Satu keadaan Lancar, Perlu tindakan, atau Terputus menggantikan lampu dan ringkasan lama. Paket klien Dashboard 2.4.0; kontrak data tidak berubah.
+- Notula kegiatan (Kegiatan > Notula) dan notula rapat internal (menu Notula): tulis draf, tindak lanjut, sahkan (terkunci sampai dibuka kembali), cetak PDF. Notula kegiatan bisa ditampilkan di halaman publik kegiatan; rapat internal tidak pernah bisa. Izin baru `manage-notula`, diberikan ke peran Admin lewat migrasi `2026_12_24_000001`; Editor tidak mendapatkannya. Isi notula tidak disalin ke jejak audit dan tidak dikirim ke Dashboard.
 
 ### Fixed
 - Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.

@@ -24,7 +24,7 @@ class AdminKegiatanController extends Controller
     public function index()
     {
         return view('admin.kegiatan.index', [
-            "kegiatans" => Kegiatan::latest()->get(),
+            "kegiatans" => Kegiatan::with('notula:id,kegiatan_id,disahkan_pada')->latest()->get(),
         ]);
     }
 
