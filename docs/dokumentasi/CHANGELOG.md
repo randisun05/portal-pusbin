@@ -6,6 +6,9 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ## [Unreleased]
 
+### Fixed
+- Paket klien Dashboard 2.2.1 (24 Des 2026): data yang diubah lalu dikembalikan ke isi semula (A, B, A) kini terkirim lagi; sebelumnya Dashboard tertinggal di isi tengah.
+
 ### Security
 - Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit, nomor HP Indonesia, dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
 
