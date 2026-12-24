@@ -5,6 +5,17 @@ Entri teratas harus sama dengan `Paket::VERSI` (dijaga tes `KlienLaravelCekTest`
 Aturan naik: PATCH = perbaikan tanpa perubahan perilaku; MINOR = tambahan yang kompatibel; MAJOR = perubahan yang memaksa aplikasi menyesuaikan.
 `Paket::KONTRAK` = versi `docs/openapi.yaml` DSB yang dikodekan paket; naik bersama openapi.
 
+## [2.4.0] - 2026-12-24
+### Added
+- **Tombol "Sambungkan"**: `App\Services\Pusbin\Sambungan`. Admin menempel alamat dan token, lalu semua langkah berjalan berurutan: periksa
+  koneksi dan izin, samakan daftar acuan, nyalakan dan kirim dataset, ambil data, cocokkan jumlah. Berhenti pada kegagalan pertama dengan satu
+  pesan berisi apa yang harus dilakukan. Koneksi lama tidak tertimpa isian yang salah. Aman diulang.
+- `Sambungan::keadaan()`: satu keadaan **Lancar / Perlu tindakan / Terputus** untuk halaman Status Integrasi.
+- `config/sambungan.php` (tiap aplikasi mengisi sendiri: dataset, izin baca, perintah pencocokan dan penarikan) dan komponen `resources/js/Components/Sambungkan.vue`.
+### Perlu disalin ke tiap aplikasi
+- `app/Services/Pusbin/{Sambungan,Paket}.php`, `config/sambungan.php` (sesuaikan isinya), `resources/js/Components/Sambungkan.vue` (Vue) atau padanannya di Blade,
+  `tests/Feature/SambunganTest.php`, `CHANGELOG.md`; lalu satu rute POST yang memanggil `Sambungan::jalankan()` (contoh di README). Tanpa migrasi, tanpa perubahan kontrak API.
+
 ## [2.3.0] - 2026-12-24
 ### Changed
 - Kiriman yang gagal sementara sampai 9 kali tidak lagi berhenti: dicoba lagi **sekali sehari** (kunci sama) sampai DSB pulih, dengan catatan

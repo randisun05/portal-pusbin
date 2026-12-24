@@ -89,6 +89,7 @@ Route::prefix('admin')->group(function() {
         // Status Integrasi (Konsep v2 G5): untuk admin biasa, termasuk pemetaan teks ke referensi baku
         Route::middleware('permission:lihat-status-integrasi')->group(function () {
             Route::get('/status-integrasi', [\App\Http\Controllers\Admin\AdminStatusIntegrasiController::class, 'index'])->middleware('prevent-back-history');
+            Route::post('/status-integrasi/sambungkan', [\App\Http\Controllers\Admin\AdminStatusIntegrasiController::class, 'sambungkan'])->middleware(['permission:kelola-integrasi', 'throttle:60,1']);
             Route::post('/status-integrasi/uji', [\App\Http\Controllers\Admin\AdminStatusIntegrasiController::class, 'uji']);
             Route::prefix('integrasi/referensi')->controller(\App\Http\Controllers\Admin\AdminIntegrasiController::class)->group(function () {
                 Route::post('/usulkan', 'usulkanSemua');

@@ -6,6 +6,9 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ## [Unreleased]
 
+### Added
+- **POR-M11 (24 Des 2026):** tombol **Sambungkan** di Status Integrasi: alamat dan token Dashboard ditempel sekali, sisanya (izin, acuan, kirim, ambil, pencocokan) berjalan berurutan dan berhenti dengan satu pesan perbaikan bila gagal. Satu keadaan Lancar, Perlu tindakan, atau Terputus menggantikan lampu dan ringkasan lama. Paket klien Dashboard 2.4.0; kontrak data tidak berubah.
+
 ### Fixed
 - Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.
 - Daftar Absensi, Export Excel, dan menu Sertifikat menampilkan Kehadiran (Hadir/Terdaftar); menerbitkan sertifikat untuk yang belum presensi meminta konfirmasi.

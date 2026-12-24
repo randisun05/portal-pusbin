@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ApiConnection;
+use App\Models\AuditLog;
 use App\Models\IntegrasiOutbox;
 use App\Models\Kegiatan;
 use App\Models\ReferensiJenis;
 use App\Models\Pengaturan;
 use App\Models\ReferensiPetaLokal;
 use App\Services\Pusbin\PusbinClient;
+use App\Services\Pusbin\Sambungan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -62,7 +65,9 @@ class AdminStatusIntegrasiController extends Controller
 
         return view('admin.integrasi.status', [
             'title' => 'Status Integrasi',
-            'lampu' => $this->lampu($koneksi, (bool) $kirimLama),
+            'keadaan' => Sambungan::keadaan(count($tindakan)),
+            // Tombol "Sambungkan" hanya untuk pengelola teknis; token tidak pernah ikut.
+            'sambungkan' => auth()->user()->hasPermission('kelola-integrasi') ? ['langkah' => app(Sambungan::class)->rencana(), 'formulir' => Sambungan::formulir()] : null,
             'koneksi' => $koneksi,
             'terakhir' => $terakhir ? Carbon::parse($terakhir) : null,
             'diterima' => (int) (clone $hariIni)->sum('diterima'),
@@ -77,6 +82,19 @@ class AdminStatusIntegrasiController extends Controller
         ]);
     }
 
+    /** Satu langkah tombol "Sambungkan"; layar memanggilnya berurutan. */
+    public function sambungkan(Request $request, Sambungan $sambungan)
+    {
+        $d = $request->validate(['langkah' => 'required|string|max:60', 'base_url' => 'nullable|string|max:300', 'token' => 'nullable|string|max:500']);
+
+        $hasil = $sambungan->jalankan($d['langkah'], $d + ['oleh' => $request->user()->id]);
+        if ($d['langkah'] === 'koneksi') {
+            AuditLog::record('sambungkan', 'Sambungkan ke Dashboard: '.($hasil['status'] === 'selesai' ? 'berhasil' : 'gagal, koneksi lama tidak berubah'), 'ApiConnection');
+        }
+
+        return response()->json($hasil);
+    }
+
     public function uji(PusbinClient $client)
     {
         try {
@@ -86,26 +104,6 @@ class AdminStatusIntegrasiController extends Controller
         } catch (\Throwable $e) {
             return redirect('/admin/status-integrasi')->with('error', 'Belum bisa terhubung ke Dashboard. Minta pengelola teknis memeriksa menu Lanjutan.');
         }
-    }
-
-    /** @return array{0: string, 1: string} [warna Bootstrap, kalimat] — dari catatan panggilan terakhir, tanpa memanggil Dashboard. */
-    private function lampu(?ApiConnection $k, bool $kirimLama = false): array
-    {
-        if (! $k || ! $k->base_url || ! $k->token) {
-            return ['danger', 'Belum disambungkan ke Dashboard'];
-        }
-        if (! $k->is_active) {
-            return ['danger', 'Sambungan ke Dashboard sedang dimatikan'];
-        }
-        if (is_null($k->last_status)) {
-            return ['warning', 'Belum pernah dicoba: tekan "Uji sambungan"'];
-        }
-
-        if ($k->last_status >= 200 && $k->last_status < 300) {
-            return $kirimLama ? ['warning', 'Terhubung ke Dashboard, tetapi data lama belum terkirim'] : ['success', 'Terhubung ke Dashboard'];
-        }
-
-        return ['danger', 'Panggilan terakhir ke Dashboard gagal'];
     }
 
     /**
@@ -128,8 +126,8 @@ class AdminStatusIntegrasiController extends Controller
         }
 
         return $terakhir
-            ? 'Data terakhir terkirim '.(int) $terakhir->diffInDays(now()).' hari lalu; periksa penjadwal (integrasi:kirim).'
-            : 'Belum ada data yang pernah terkirim ke Dashboard; periksa penjadwal (integrasi:kirim).';
+            ? 'Data terakhir terkirim '.(int) $terakhir->diffInDays(now()).' hari lalu. Klik Sambungkan untuk mengirim sekarang; bila berulang, minta pengelola teknis memeriksa penjadwal.'
+            : 'Belum ada data yang pernah terkirim ke Dashboard. Klik Sambungkan untuk mengirim sekarang; bila berulang, minta pengelola teknis memeriksa penjadwal.';
     }
 
     /** Alasan singkat dari jawaban Dashboard (hanya bila berupa daftar galat per data). */

@@ -33,9 +33,10 @@ class StatusIntegrasiTest extends TestCase
 
         $admin = $this->pengguna(['lihat-status-integrasi']);
         $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()
-            ->assertSee('Belum disambungkan ke Dashboard')->assertSee('Tidak ada yang perlu dikerjakan')->assertDontSee('href="/admin/integrasi"', false);
+            ->assertSee('Terputus')->assertSee('Minta pengelola teknis menyambungkan Portal')->assertDontSee('id="sambungkan"', false)->assertDontSee('href="/admin/integrasi"', false);
         $this->actingAs($admin)->get('/admin/integrasi')->assertForbidden();
         $this->actingAs($admin)->put('/admin/integrasi/koneksi', [])->assertForbidden();
+        $this->actingAs($admin)->postJson('/admin/status-integrasi/sambungkan', ['langkah' => 'koneksi'])->assertForbidden();
     }
 
     public function test_perlu_tindakan_dalam_bahasa_biasa_dan_admin_bisa_memetakan()
@@ -51,7 +52,7 @@ class StatusIntegrasiTest extends TestCase
         $admin = $this->pengguna(['lihat-status-integrasi']);
 
         $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()
-            ->assertSee('Terhubung ke Dashboard')
+            ->assertSee('Perlu tindakan</span>', false)
             ->assertSee('Sebagian data konsultasi belum diterima Dashboard (1 kiriman): nilai status tidak dikenal')
             ->assertSee('1 nama instansi/jabatan belum dikenali Dashboard')
             ->assertSee('BKN Pusat')
@@ -72,8 +73,8 @@ class StatusIntegrasiTest extends TestCase
         $admin = $this->pengguna(['lihat-status-integrasi']);
 
         $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()
-            ->assertSee('Data terakhir terkirim 19 hari lalu; periksa penjadwal (integrasi:kirim).')
-            ->assertSee('Terhubung ke Dashboard, tetapi data lama belum terkirim')
+            ->assertSee('Data terakhir terkirim 19 hari lalu. Klik Sambungkan untuk mengirim sekarang; bila berulang, minta pengelola teknis memeriksa penjadwal.')
+            ->assertSee('ada 1 hal yang perlu Anda kerjakan')
             ->assertSee('bg-warning', false);
     }
 
@@ -107,6 +108,21 @@ class StatusIntegrasiTest extends TestCase
 
         $this->actingAs($this->pengguna(['lihat-status-integrasi']))->post('/admin/status-integrasi/uji')
             ->assertRedirect('/admin/status-integrasi')->assertSessionHas('error', fn ($p) => ! str_contains($p, '401'));
+    }
+
+    public function test_tombol_sambungkan_hanya_menyimpan_koneksi_yang_terbukti_jalan()
+    {
+        $jawab = ['ok' => true, 'client' => 'Portal Pusbin', 'datasets' => array_keys(config('sambungan.kirim')), 'read_scopes' => config('sambungan.baca')];
+        Http::fake(['https://dsb.test/*' => Http::response($jawab), '*' => Http::response(['message' => 'Token tidak valid'], 401)]);
+        $admin = $this->pengguna(['lihat-status-integrasi', 'kelola-integrasi']);
+        $kirim = fn ($url) => $this->actingAs($admin)->postJson('/admin/status-integrasi/sambungkan', ['langkah' => 'koneksi', 'base_url' => $url, 'token' => 'pusbin_rahasia'])->assertOk();
+
+        $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()->assertSee('id="sambungkan"', false)->assertSee('Sambungkan dulu ke Dashboard');
+        $kirim('https://salah.test')->assertJson(['status' => 'gagal']);
+        $this->assertSame(0, ApiConnection::count());
+        $kirim('https://dsb.test')->assertJson(['status' => 'selesai']);
+        $this->assertSame('pusbin_rahasia', ApiConnection::sole()->token);
+        $this->actingAs($admin)->get('/admin/status-integrasi')->assertOk()->assertDontSee('pusbin_rahasia')->assertSee('kosongkan bila tidak diganti');
     }
 
     public function test_migrasi_memberi_izin_status_ke_role_admin()

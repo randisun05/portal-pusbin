@@ -19,9 +19,9 @@
         </div>
     @endif
 
-    <div class="card shadow mb-3"><div class="card-body">
+    <div class="card shadow mb-3" id="kartu-keadaan" data-segar><div class="card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h2 class="h5 mb-0"><span class="badge bg-{{ $lampu[0] }}">{{ $lampu[0] === 'success' ? '✓' : ($lampu[0] === 'warning' ? '?' : '✗') }}</span> {{ $lampu[1] }}</h2>
+            <h2 class="h5 mb-0" data-uji="keadaan"><span class="badge bg-{{ ['lancar' => 'success', 'tindakan' => 'warning', 'terputus' => 'danger'][$keadaan['kode']] }}">{{ $keadaan['judul'] }}</span></h2>
             <div class="d-flex gap-2">
                 @if ($koneksi)
                     <form action="/admin/status-integrasi/uji" method="POST">@csrf<button class="btn btn-sm btn-outline-primary">Uji sambungan</button></form>
@@ -31,6 +31,7 @@
                 @endif
             </div>
         </div>
+        <p class="mt-2 mb-0">{{ $keadaan['kalimat'] }}</p>
         <ul class="mt-3 mb-0">
             <li>Data terakhir terkirim: <strong>{{ $terakhir?->format('d-m-Y H:i') ?? 'belum pernah' }}</strong></li>
             <li>Hari ini diterima Dashboard: <strong>{{ $diterima }}</strong> data{{ $ditolak ? ", {$ditolak} ditolak" : '' }}</li>
@@ -41,14 +42,16 @@
         </ul>
     </div></div>
 
-    <div class="card shadow mb-3"><div class="card-body">
+    @includeWhen($sambungkan, 'admin.integrasi._sambungkan')
+
+    <div class="card shadow mb-3" id="kartu-tindakan" data-segar><div class="card-body">
         <h2 class="h5">Perlu tindakan</h2>
         @if ($tindakan)
             <ul class="mb-0">
                 @foreach ($tindakan as $t) <li>{{ $t }}</li> @endforeach
             </ul>
         @else
-            <p class="text-muted mb-0">Tidak ada yang perlu dikerjakan.</p>
+            <p class="text-muted mb-0">{{ $keadaan['kode'] === 'terputus' ? ($sambungkan ? 'Sambungkan dulu ke Dashboard.' : 'Minta pengelola teknis menyambungkan Portal ke Dashboard.') : 'Tidak ada yang perlu dikerjakan.' }}</p>
         @endif
     </div></div>
 

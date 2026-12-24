@@ -78,6 +78,6 @@ class OutboxTandaiSelesaiTest extends TestCase
         $b->forceFill(['diselesaikan_pada' => now(), 'diselesaikan_oleh' => 'Admin', 'catatan_selesai' => 'Ditutup sengaja oleh admin'])->save();
 
         $this->actingAs($this->pengguna(['lihat-status-integrasi']))->get('/admin/status-integrasi')->assertOk()
-            ->assertDontSee('belum diterima Dashboard')->assertSee('Tidak ada yang perlu dikerjakan');
+            ->assertDontSee('ditolak')->assertDontSee('belum diterima Dashboard')->assertSee('Minta pengelola teknis menyambungkan Portal');
     }
 }
