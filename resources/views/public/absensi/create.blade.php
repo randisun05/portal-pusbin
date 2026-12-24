@@ -38,8 +38,12 @@
             @if ($presensiTertutup)
                 <div class="alert alert-warning text-center">
                     <i class="bi bi-clock-history me-2"></i>
+                    @if ($kegiatan->isNonaktif())
+                    Kegiatan ini sudah tidak aktif.
+                    @else
                     Batas waktu presensi untuk kegiatan ini sudah berakhir
                     ({{ \Carbon\Carbon::parse($kegiatan->batas_presensi)->translatedFormat('d F Y, H:i') }} WIB).
+                    @endif
                     Presensi tidak dapat diisi lagi.
                 </div>
                 <div class="text-center">

@@ -7,6 +7,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 ## [Unreleased]
 
 ### Fixed
+- Peserta yang mendaftar lewat Rencana Hadir kini bisa mengisi presensi; sebelumnya ditolak karena dianggap sudah presensi.
 - Status kegiatan (Aktif, Kuota Penuh, Non Aktif) kini tersimpan saat disunting; sebelumnya pilihan diabaikan walau muncul pesan berhasil.
 - Kegiatan, presensi, konsultasi, survei, dan indikator survei yang dihapus di Portal kini ikut dihapus di Dashboard (kontrak 1.9.0; pasang Dashboard lebih dulu) (24 Des 2026). Berlaku untuk penghapusan sejak versi ini.
 - Paket klien Dashboard 2.3.0 (24 Des 2026): kiriman yang gagal 9 kali dicoba sekali sehari, tidak berhenti; rekonsiliasi membandingkan 30 hari terakhir di kedua sisi.
@@ -16,6 +17,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 - Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit, nomor HP Indonesia, dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
 
 ### Changed
+- Status kegiatan berlaku di halaman publik: Non Aktif disembunyikan serta menutup pendaftaran dan presensi; Kuota Penuh tetap tampil dan bisa presensi, hanya pendaftarannya ditutup. Sertifikat kegiatan Non Aktif tetap bisa diunduh.
 - Upgrade Laravel 9 ke 12 dan PHP minimal 8.3 (diuji di 8.3 dan 8.4). Paket yang ikut naik versi mayor: Sanctum 4, eloquent-sluggable 12, endroid/qr-code 6, sweet-alert 7, PHPUnit 11. `doctrine/dbal` dilepas karena Laravel 12 tidak memerlukannya. Struktur aplikasi (`app/Http/Kernel.php`, `app/Console/Kernel.php`) sengaja dipertahankan; tidak ada migrasi basis data baru.
 - Laravel 12 menolak SVG pada aturan `image`. Formulir publikasi tetap menerima SVG (`image:allow_svg`); unggahan gambar lain tidak lagi menerimanya.
 - Prompt, batas token, dan nama model chat AI disatukan di `KonteksChat`; model Claude dapat diatur lewat `ANTHROPIC_MODEL`.

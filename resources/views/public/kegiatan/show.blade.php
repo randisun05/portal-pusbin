@@ -26,7 +26,11 @@
                     @if($kegiatan->deskripsi)
                         <p class="prose-content">{{ $kegiatan->deskripsi }}</p>
                     @endif
+                    @if($kegiatan->isKuotaPenuh())
+                        <div class="alert alert-warning mb-0"><i class="bi bi-people me-2"></i>Kuota sudah penuh, pendaftaran ditutup. Peserta yang sudah terdaftar tetap bisa mengisi absensi.</div>
+                    @else
                     <a class="btn btn-primary" href="/kegiatan/{{ $kegiatan->slug }}/create">Rencana Hadir <i class="bi bi-arrow-right"></i></a>
+                    @endif
                 </div>
             </div>
 

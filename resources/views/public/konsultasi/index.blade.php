@@ -34,7 +34,11 @@
                             <p class="post-date mb-0">{{ $kegiatan->waktu }}</p>
                         </div>
                     </div>
+                    @if($kegiatan->isKuotaPenuh())
+                        <span class="badge bg-secondary mt-2">Kuota Penuh</span>
+                    @else
                     <a href="/konsultasi/{{ $kegiatan->slug }}" class="more-btn mt-2"><span>Ikuti</span> <i class="bi bi-chevron-right"></i></a>
+                    @endif
                 </article>
             </div>
             @endforeach

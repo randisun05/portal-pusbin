@@ -140,7 +140,7 @@ class AdminKegiatanController extends Controller
                 'batas_presensi'  => $request->batas_presensi,
                 'image'  => $image,
                 'link'  => $request->link,
-                'status'  => $request->status,
+                'status'  => (string) $request->status, // enum MySQL: angka dibaca sebagai urutan, bukan nilai
             ] + $baku);
         } else {
 
@@ -149,7 +149,7 @@ class AdminKegiatanController extends Controller
                 'waktu'  => $request->waktu,
                 'batas_presensi'  => $request->batas_presensi,
                 'link'  => $request->link,
-                'status'  => $request->status,
+                'status'  => (string) $request->status, // enum MySQL: angka dibaca sebagai urutan, bukan nilai
             ] + $baku);
         }
 

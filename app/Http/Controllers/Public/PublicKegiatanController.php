@@ -25,7 +25,7 @@ class PublicKegiatanController extends Controller
      */
     public function index(Request $request)
     {
-        $base = Kegiatan::where('jenis', '!=', 'Konsultasi')->where('jenis', '!=', 'Uji Kompetensi');
+        $base = Kegiatan::tampilPublik()->where('jenis', '!=', 'Konsultasi')->where('jenis', '!=', 'Uji Kompetensi');
 
         $daftarJenis = (clone $base)->select('jenis')->distinct()->pluck('jenis')->filter()->values();
 
@@ -59,6 +59,12 @@ class PublicKegiatanController extends Controller
      */
     public function create(Kegiatan $kegiatan)
     {
+        abort_if($kegiatan->isNonaktif(), 404);
+
+        if ($alasan = $kegiatan->alasanPendaftaranTertutup()) {
+            return redirect("/kegiatan/{$kegiatan->slug}")->with('error', $alasan);
+        }
+
         return view('public.kegiatan.create', [
             'title' => $kegiatan->nama,
             'kegiatan' => $kegiatan
@@ -90,6 +96,10 @@ class PublicKegiatanController extends Controller
 
     if ($this->isSpamSubmission($request)) {
         return redirect()->route('public.kegiatan.index')->withSuccess('Pendaftaran berhasil! Cek email Anda untuk konfirmasi.');
+    }
+
+    if ($alasan = Kegiatan::find($request->kegiatan_id)?->alasanPendaftaranTertutup()) {
+        return redirect()->route('public.kegiatan.index')->with('error', $alasan);
     }
 
     // Memeriksa apakah ada entri dengan kegiatan yang sama dan ID kegiatan yang sama
@@ -136,6 +146,8 @@ class PublicKegiatanController extends Controller
      */
     public function show(Kegiatan $kegiatan)
     {
+        abort_if($kegiatan->isNonaktif(), 404);
+
         return view('public.kegiatan.show', [
             'title' => $kegiatan->nama,
             'kegiatan' => $kegiatan,

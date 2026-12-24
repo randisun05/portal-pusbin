@@ -146,6 +146,7 @@ class AbsensiCheckInTest extends TestCase
             'email' => 'lama@example.com',
             'jabatan' => 'Analis',
             'instansi' => 'BKN',
+            'rating' => 3,
         ]);
 
         $response = $this->postJson("/absensi/{$kegiatan->slug}/store", $this->validPayload($kegiatan));

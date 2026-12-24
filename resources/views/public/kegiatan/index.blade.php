@@ -29,6 +29,9 @@
                         @endif
                     </div>
                     <p class="post-category">{{ $kegiatan->jenis }}</p>
+                    @if($kegiatan->isKuotaPenuh())
+                        <span class="badge bg-secondary mb-2">Kuota Penuh</span>
+                    @endif
                     <h2 class="title"><a href="/kegiatan/{{ $kegiatan->slug }}">{{ $kegiatan->nama }}</a></h2>
                     <div class="d-flex align-items-center">
                         <i class="bi bi-calendar-event flex-shrink-0 me-2"></i>

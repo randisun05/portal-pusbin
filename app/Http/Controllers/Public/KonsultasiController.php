@@ -30,7 +30,7 @@ class KonsultasiController extends Controller
     {
 
 
-        $kegiatans = Kegiatan::where('jenis', "Konsultasi")->latest()->paginate(3);
+        $kegiatans = Kegiatan::tampilPublik()->where('jenis', "Konsultasi")->latest()->paginate(3);
 
         foreach ($kegiatans as $kegiatan) {
             $waktu = Carbon::parse($kegiatan->waktu);
@@ -107,7 +107,11 @@ class KonsultasiController extends Controller
      */
     public function create(Kegiatan $kegiatan)
     {
-        // Session::flash('error', 'Silakan login terlebih dahulu.');
+        abort_if($kegiatan->isNonaktif(), 404);
+
+        if ($alasan = $kegiatan->alasanPendaftaranTertutup()) {
+            return redirect()->route('public.konsultasi.index')->with('error', $alasan);
+        }
 
         return view('public.konsultasi.create', [
             'title' => "Daftar {$kegiatan->nama}",
@@ -142,6 +146,10 @@ class KonsultasiController extends Controller
 
     if ($this->isSpamSubmission($request)) {
         return redirect()->route('public.konsultasi.index')->withSuccess('Pendaftaran berhasil, cek email anda!');
+    }
+
+    if ($alasan = Kegiatan::find($request->kegiatan_id)?->alasanPendaftaranTertutup()) {
+        return redirect()->route('public.konsultasi.index')->with('error', $alasan);
     }
 
      // Memeriksa apakah ada entri dengan kegiatan yang sama dan ID kegiatan yang sama

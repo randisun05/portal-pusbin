@@ -93,6 +93,7 @@ class PublicFormsTest extends TestCase
             'email' => 'peserta@example.com',
             'jabatan' => 'Analis',
             'instansi' => 'BKN',
+            'rating' => 3,
         ]);
 
         $response = $this->post("/absensi/{$kegiatan->slug}/store", [

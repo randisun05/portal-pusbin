@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Integrasi\Sumber\PesertaPembinaan;
 use App\Services\Pusbin\PesertaBaku;
 use Carbon\Carbon;
 use App\Models\Absensi;
@@ -23,7 +24,7 @@ class PublicAbsensiController extends Controller
      */
     public function index()
     {
-        $kegiatans = Kegiatan::where('jenis','!=', 'Konsultasi')->latest()->paginate(6);
+        $kegiatans = Kegiatan::tampilPublik()->where('jenis','!=', 'Konsultasi')->latest()->paginate(6);
 
         foreach ($kegiatans as $kegiatan) {
             $waktu = Carbon::parse($kegiatan->waktu);
@@ -95,7 +96,9 @@ class PublicAbsensiController extends Controller
 
     $kegiatan = Kegiatan::find($request->kegiatan_id);
     if ($kegiatan && $kegiatan->isPresensiTertutup()) {
-        $message = 'Batas waktu presensi untuk kegiatan ini sudah berakhir.';
+        $message = $kegiatan->isNonaktif()
+            ? 'Kegiatan ini sudah tidak aktif, presensi ditutup.'
+            : 'Batas waktu presensi untuk kegiatan ini sudah berakhir.';
 
         if ($request->wantsJson()) {
             return response()->json(['success' => false, 'message' => $message], 422);
@@ -109,7 +112,8 @@ class PublicAbsensiController extends Controller
         ->where('nip', $request->nip)
         ->first();
 
-        if ($existingEntry) {
+        // Baris yang belum hadir = baru mendaftar (Rencana Hadir): dilengkapi di bawah, bukan ditolak.
+        if ($existingEntry && PesertaPembinaan::hadir($existingEntry)) {
         $message = 'Anda sudah melakukan absensi untuk kegiatan ini.';
 
         if ($request->wantsJson()) {
@@ -120,10 +124,9 @@ class PublicAbsensiController extends Controller
         }
 
 
-       $absensi = Absensi::create([
-            'nip' => $request->nip,
+        $absensi = $existingEntry ?? new Absensi(['nip' => $request->nip, 'kegiatan_id' => $request->kegiatan_id]);
+        $absensi->fill([
             'nama' => $request->nama,
-            'kegiatan_id' => $request->kegiatan_id,
             'email' => $request->email,
             'jabatan' => $baku['jabatan'],
             'jabatan_item_id' => $baku['jabatan_item_id'],
@@ -132,7 +135,7 @@ class PublicAbsensiController extends Controller
             'instansi_item_id' => $baku['instansi_item_id'],
             'rating' => $request->rating,
             'saran' => $request->saran,
-        ]);
+        ])->save();
 
         if ($request->hasFile('lampiran')) {
             $absensi->simpanLampiran($request->file('lampiran'));
