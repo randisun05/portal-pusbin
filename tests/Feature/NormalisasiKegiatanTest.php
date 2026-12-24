@@ -169,6 +169,29 @@ class NormalisasiKegiatanTest extends TestCase
         $this->assertSame('luring', $lama->moda);
     }
 
+    public function test_status_kegiatan_tersimpan_saat_disunting()
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+        $k = $this->kegiatan(['jenis' => 'Bimtek', 'waktu' => now()->addDays(2)->format('Y-m-d H:i:s')]);
+        $data = [
+            'nama' => $k->nama, 'waktu' => now()->addDays(2)->format('Y-m-d\TH:i'), 'link' => $k->link, 'jenis' => 'Bimtek',
+            'tanggal_selesai' => now()->addDays(2)->toDateString(), 'moda' => 'daring',
+        ];
+
+        foreach (['0' => 'Non Aktif', '2' => 'Kuota Penuh', '1' => 'Aktif'] as $status => $label) {
+            $this->actingAs($admin)->put("/admin/kegiatan/{$k->id}", $data + ['status' => $status])->assertRedirect('/admin/kegiatan');
+            $this->assertSame((string) $status, (string) $k->fresh()->status);
+            $this->actingAs($admin)->get("/admin/kegiatan/{$k->id}/edit")->assertSee("value=\"{$status}\" selected>{$label}", false);
+        }
+
+        // cabang dengan gambar baru juga menyimpan status
+        $this->actingAs($admin)->put("/admin/kegiatan/{$k->id}", $data + ['status' => '0', 'image' => UploadedFile::fake()->image('c.jpg')])->assertRedirect('/admin/kegiatan');
+        $this->assertSame('0', (string) $k->fresh()->status);
+
+        $this->actingAs($admin)->put("/admin/kegiatan/{$k->id}", $data + ['status' => '9'])->assertSessionHasErrors('status');
+    }
+
     public function test_migrasi_mengisi_moda_daring_hanya_kegiatan_lama_bertautan_zoom()
     {
         $zoom = $this->kegiatan();

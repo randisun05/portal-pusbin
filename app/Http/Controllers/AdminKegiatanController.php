@@ -123,7 +123,7 @@ class AdminKegiatanController extends Controller
             'batas_presensi' => 'nullable|date',
             'link'  => 'Required',
             'jenis'  => 'Required',
-            'status'  => 'Required',
+            'status'  => 'required|in:0,1,2',
         ] + $this->aturanBaku());
         $baku = $this->nilaiBaku($request);
 
@@ -140,6 +140,7 @@ class AdminKegiatanController extends Controller
                 'batas_presensi'  => $request->batas_presensi,
                 'image'  => $image,
                 'link'  => $request->link,
+                'status'  => $request->status,
             ] + $baku);
         } else {
 
@@ -148,6 +149,7 @@ class AdminKegiatanController extends Controller
                 'waktu'  => $request->waktu,
                 'batas_presensi'  => $request->batas_presensi,
                 'link'  => $request->link,
+                'status'  => $request->status,
             ] + $baku);
         }
 

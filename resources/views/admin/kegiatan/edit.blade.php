@@ -60,10 +60,11 @@
                           <div class="mb-3">
                             <label for="status" class="form-label">Status Kegiatan <span class="text-danger" aria-hidden="true">*</span></label>
                             <select class="form-select @error('status') is-invalid @enderror" id="status" name="status">
-                                <option value="1" {{ old('jenis', $kegiatan->status) == '1' ? 'selected' : '' }}>Aktif</option>
-                                <option value="0" {{ old('jenis', $kegiatan->status) == '0' ? 'selected' : '' }}>Non Aktif</option>
+                                <option value="1" {{ old('status', $kegiatan->status) == '1' ? 'selected' : '' }}>Aktif</option>
+                                <option value="2" {{ old('status', $kegiatan->status) == '2' ? 'selected' : '' }}>Kuota Penuh</option>
+                                <option value="0" {{ old('status', $kegiatan->status) == '0' ? 'selected' : '' }}>Non Aktif</option>
                             </select>
-                              @error('jenis')
+                              @error('status')
                                   <div class="invalid-feedback">
                                       {{ $message}}
                                   </div>
