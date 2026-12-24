@@ -7,6 +7,8 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 ## [Unreleased]
 
 ### Fixed
+- Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.
+- Daftar Absensi, Export Excel, dan menu Sertifikat menampilkan Kehadiran (Hadir/Terdaftar); menerbitkan sertifikat untuk yang belum presensi meminta konfirmasi.
 - Peserta yang mendaftar lewat Rencana Hadir kini bisa mengisi presensi; sebelumnya ditolak karena dianggap sudah presensi.
 - Status kegiatan (Aktif, Kuota Penuh, Non Aktif) kini tersimpan saat disunting; sebelumnya pilihan diabaikan walau muncul pesan berhasil.
 - Kegiatan, presensi, konsultasi, survei, dan indikator survei yang dihapus di Portal kini ikut dihapus di Dashboard (kontrak 1.9.0; pasang Dashboard lebih dulu) (24 Des 2026). Berlaku untuk penghapusan sejak versi ini.

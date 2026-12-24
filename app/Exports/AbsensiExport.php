@@ -31,7 +31,7 @@ class AbsensiExport implements FromCollection, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        return ['No', 'NIP', 'Nama', 'Jabatan', 'Instansi', 'Email', 'Kegiatan', 'Waktu Kegiatan', 'Tanggal Absen'];
+        return ['No', 'NIP', 'Nama', 'Jabatan', 'Instansi', 'Email', 'Kegiatan', 'Waktu Kegiatan', 'Tanggal Absen', 'Kehadiran'];
     }
 
     public function map($absensi): array
@@ -48,6 +48,7 @@ class AbsensiExport implements FromCollection, WithHeadings, WithMapping
             optional($absensi->kegiatan)->nama,
             optional($absensi->kegiatan)->waktu,
             $absensi->created_at->format('d-m-Y H:i'),
+            $absensi->sudahHadir() ? 'Hadir' : 'Terdaftar',
         ];
     }
 }

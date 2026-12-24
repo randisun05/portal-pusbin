@@ -118,7 +118,8 @@ class AdminKegiatanController extends Controller
             'waktu' => [
                 'required',
                 'date',
-                'after_or_equal:today', // Memastikan waktu setidaknya sama dengan hari ini
+                // Kegiatan yang sudah lewat tetap bisa disunting (mis. dibuat Non Aktif) selama waktunya tidak diubah.
+                ...($this->waktuSama($request->waktu, Kegiatan::findOrFail($id)->waktu) ? [] : ['after_or_equal:today']),
             ],
             'batas_presensi' => 'nullable|date',
             'link'  => 'Required',
@@ -154,6 +155,16 @@ class AdminKegiatanController extends Controller
         }
 
         return redirect('/admin/kegiatan')->with('success', 'Kegiatan Berhasil Diupdate');
+    }
+
+    /** Sama sampai menit; format tersimpan bisa "2026-08-24 09:00:00" sedangkan formulir mengirim "2026-08-24T09:00". */
+    private function waktuSama($baru, $lama): bool
+    {
+        try {
+            return filled($baru) && filled($lama) && Carbon::parse($baru)->format('Y-m-d H:i') === Carbon::parse($lama)->format('Y-m-d H:i');
+        } catch (\Throwable $e) {
+            return false; // teks lama yang bukan tanggal, mis. "menyusul"
+        }
     }
 
     /** Slug URL dari nama kegiatan (Str::slug: tanpa tanda kurung/tanda baca), unik dengan akhiran -1, -2, ... */

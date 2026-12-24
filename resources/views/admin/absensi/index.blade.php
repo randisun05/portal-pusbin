@@ -53,6 +53,7 @@
         </div>
 
         <div class="card-body">
+            <p class="text-muted small"><strong>Hadir</strong> = sudah mengisi presensi. <strong>Terdaftar</strong> = baru mengisi Rencana Hadir.</p>
             <div class="table-responsive">
                 <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                     <thead>
@@ -63,6 +64,7 @@
                             <th class="text-center">Jabatan</th>
                             <th class="text-center">Instansi</th>
                             <th class="text-center">Nama Kegiatan</th>
+                            <th class="text-center">Kehadiran</th>
                             <th class="text-center">Lampiran</th>
                         </tr>
                     </thead>
@@ -74,6 +76,7 @@
                         <td>{{$absensi->jabatan}}</td>
                         <td>{{$absensi->instansi}}</td>
                         <td>{{$absensi->kegiatan->nama}}</td>
+                        <td class="text-center"><span class="badge {{ $absensi->sudahHadir() ? 'bg-success' : 'bg-secondary' }}">{{ $absensi->sudahHadir() ? 'Hadir' : 'Terdaftar' }}</span></td>
                         <td class="text-center">
                             @forelse ($absensi->lampirans as $lampiran)
                                 <a href="{{ asset('storage/' . $lampiran->path) }}" target="_blank" class="badge bg-secondary text-decoration-none" title="{{ $lampiran->nama_asli }} ({{ $lampiran->ukuranFormatted() }})">
@@ -94,6 +97,7 @@
                             <th class="text-center">Jabatan</th>
                             <th class="text-center">Instansi</th>
                             <th class="text-center">Nama Kegiatan</th>
+                            <th class="text-center">Kehadiran</th>
                             <th class="text-center">Lampiran</th>
                         </tr>
                         </tr>

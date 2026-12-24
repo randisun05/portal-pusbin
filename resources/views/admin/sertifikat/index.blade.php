@@ -65,7 +65,7 @@
                     @forelse ($absensis as $absensi)
                         <tr>
                             <td class="text-center">{{ $loop->iteration }}</td>
-                            <td>{{ $absensi->nama }}</td>
+                            <td>{{ $absensi->nama }}<br><span class="badge {{ $absensi->sudahHadir() ? 'bg-success' : 'bg-secondary' }}">{{ $absensi->sudahHadir() ? 'Hadir' : 'Terdaftar' }}</span></td>
                             <td>{{ $absensi->nip }}</td>
                             <td>{{ $absensi->instansi }}</td>
                             <td class="text-center">{{ optional($absensi->sertifikat)->nomor_sertifikat ?? '-' }}</td>
@@ -85,7 +85,8 @@
                             </td>
                             <td class="text-nowrap">
                                 @if(!$absensi->sertifikat)
-                                    <form action="/admin/sertifikat/{{ $absensi->id }}/issue" method="POST" class="d-flex gap-1 align-items-center justify-content-center">
+                                    <form action="/admin/sertifikat/{{ $absensi->id }}/issue" method="POST" class="d-flex gap-1 align-items-center justify-content-center"
+                                        @unless($absensi->sudahHadir()) onsubmit="return confirm('Peserta ini baru mendaftar dan belum mengisi presensi. Tetap terbitkan sertifikat?')" @endunless>
                                         @csrf
                                         @if($templates->isNotEmpty())
                                             <select name="template_id" class="form-select form-select-sm" style="width: auto;">

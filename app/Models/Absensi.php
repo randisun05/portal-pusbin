@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Concerns\HasLampiran;
+use App\Integrasi\Sumber\PesertaPembinaan;
 
 class Absensi extends Model
 {
@@ -19,6 +20,12 @@ class Absensi extends Model
     public function kegiatan()
     {
         return $this ->belongsTo(Kegiatan::class);
+    }
+
+    /** Sudah presensi, atau baru mendaftar (Rencana Hadir)? Satu aturan dengan data yang dikirim ke Dashboard. */
+    public function sudahHadir(): bool
+    {
+        return PesertaPembinaan::hadir($this);
     }
 
     public function sertifikat()
