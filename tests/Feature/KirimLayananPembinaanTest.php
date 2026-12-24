@@ -201,6 +201,27 @@ class KirimLayananPembinaanTest extends TestCase
         $this->assertSame([4, $j->updated_at->getTimestamp() + SurveiKepuasan::VERSI_KONTRAK], [$items[0]['skala_maks'], $items[0]['versi']]);
     }
 
+    public function test_survei_dan_indikator_yang_dihapus_ikut_dihapus_di_dashboard()
+    {
+        $s = Survei::create(['title' => 'Survei Layanan', 'type' => 4, 'status' => '1']);
+        [$a, $b] = [SurveiIndikator::create(['title' => 'Kecepatan']), SurveiIndikator::create(['title' => 'Keramahan'])];
+        foreach ([$a, $b] as $i) {
+            SurveiPublic::create(['survei_id' => $s->id, 'indikator_id' => $i->id, 'nip' => self::NIP, 'velue' => '4']);
+        }
+        app(\App\Services\Pusbin\Outbox::class)->antrekan(IntegrasiDataset::where('kode', 'survei-kepuasan')->first());
+        $hapus = fn () => IntegrasiOutbox::where('dataset', 'survei-kepuasan')->orderBy('id')->get()->flatMap(fn ($o) => $o->payload['items'])
+            ->filter(fn ($i) => ! empty($i['dihapus']))->values();
+        $terkirim = IntegrasiOutbox::where('dataset', 'survei-kepuasan')->first()->payload['items'][0];
+
+        SurveiIndikator::destroy($a->id);
+        $this->assertSame([["POR-IND-{$a->id}", now()->format('Y-m')]], $hapus()->map(fn ($i) => [$i['indikator_ref'], $i['periode']])->all());
+        $this->assertGreaterThan($terkirim['versi'], $hapus()[0]['versi']);
+
+        Survei::destroy($s->id);
+        $this->assertSame(["POR-IND-{$a->id}", "POR-IND-{$b->id}"], $hapus()->pluck('indikator_ref')->all(), 'yang sudah dihapus tidak dikirim lagi');
+        $this->assertSame(["POR-SRV-{$s->id}"], $hapus()->pluck('survei_ref')->unique()->values()->all());
+    }
+
     /** Data yang dihapus di Portal ikut dihapus di DSB (kontrak 1.9.0), hanya bila datasetnya pernah dikirim. */
     public function test_penghapusan_masuk_outbox()
     {

@@ -9,6 +9,8 @@ use App\Models\IntegrasiDataset;
 use App\Models\IntegrasiOutbox;
 use App\Models\Kegiatan;
 use App\Models\Konsultasi;
+use App\Models\Survei;
+use App\Models\SurveiIndikator;
 use App\Services\Pusbin\Outbox;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,6 +35,8 @@ class Penghapusan
         Kegiatan::deleted($lapor('kegiatan'));
         Absensi::deleted($lapor('absensi'));
         Konsultasi::deleted($lapor('konsultasi'));
+        Survei::deleted($lapor('survei'));
+        SurveiIndikator::deleted($lapor('indikator'));
     }
 
     /** Peserta kegiatan yang dihapus tidak lagi dihitung sebagai pembinaan, jadi ikut dihapus di Dashboard. */
@@ -55,6 +59,33 @@ class Penghapusan
     public function konsultasi(Konsultasi $k): void
     {
         $this->antre('konsultasi', $k, [['konsultasi_ref' => 'POR-KON-'.$k->getKey()]]);
+    }
+
+    public function survei(Survei $s): void
+    {
+        $this->antre('survei-kepuasan', $s, $this->agregatTerkirim('survei_ref', "POR-SRV-{$s->getKey()}"));
+    }
+
+    public function indikator(SurveiIndikator $i): void
+    {
+        $this->antre('survei-kepuasan', $i, $this->agregatTerkirim('indikator_ref', "POR-IND-{$i->getKey()}"));
+    }
+
+    /** Agregat survei × indikator × bulan yang pernah dikirim dan belum dihapus (dibaca dari outbox). */
+    private function agregatTerkirim(string $kolom, string $ref): array
+    {
+        $ada = [];
+        IntegrasiOutbox::where('dataset', 'survei-kepuasan')->where('payload', 'like', '%"'.$ref.'"%')->orderBy('id')->select(['id', 'payload'])
+            ->each(function (IntegrasiOutbox $o) use (&$ada, $kolom, $ref) {
+                foreach ($o->payload['items'] ?? [] as $i) {
+                    if (($i[$kolom] ?? null) === $ref) {
+                        $ada["{$i['survei_ref']}|{$i['indikator_ref']}|{$i['periode']}"] = ! empty($i['dihapus']) ? null
+                            : ['survei_ref' => $i['survei_ref'], 'indikator_ref' => $i['indikator_ref'], 'periode' => $i['periode']];
+                    }
+                }
+            });
+
+        return array_values(array_filter($ada));
     }
 
     /** @param  list<array<string, string>>  $kunci */
