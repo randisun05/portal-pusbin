@@ -73,6 +73,10 @@ class SertifikatTest extends TestCase
     public function test_verification_page_does_not_crash_for_orphan_certificate()
     {
         \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+        // SQLite mengabaikan perintah di atas di dalam transaksi tes; tunda pemeriksaannya sampai commit (tes selalu rollback).
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+            \Illuminate\Support\Facades\DB::statement('PRAGMA defer_foreign_keys = ON');
+        }
         \Illuminate\Support\Facades\DB::table('sertifikats')->insert([
             'absensi_id' => 99999,
             'nomor_sertifikat' => 'YATIM/2026/0001',

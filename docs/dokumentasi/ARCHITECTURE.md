@@ -8,7 +8,7 @@ Dokumen terkait yang sudah ada: [`INTEGRASI.md`](../../INTEGRASI.md) (standar da
 
 ## 1. Ringkasan
 
-- **[FAKTA]** POR adalah aplikasi web Laravel 9 (PHP `^8.0.2` di `composer.json`, tes berjalan di PHP 8.3) dengan tampilan Blade. POR menjadi portal layanan publik Dit. JF MASN: publikasi, kegiatan dan presensi, konsultasi, survei, sertifikat, repositori JDIH, FAQ dan chat AI.
+- **[FAKTA]** POR adalah aplikasi web Laravel 12 (PHP `^8.3` di `composer.json`, tes berjalan di PHP 8.3 dan 8.4) dengan tampilan Blade. POR menjadi portal layanan publik Dit. JF MASN: publikasi, kegiatan dan presensi, konsultasi, survei, sertifikat, repositori JDIH, FAQ dan chat AI.
 - **[FAKTA]** POR adalah salah satu dari lima aplikasi di ekosistem (DSB, KEB, UJK, POR, KBB). Dashboard PUSBIN (DSB) adalah pusat data: POR mengirim data layanan ke DSB dan membaca referensi, jadwal ukom, dan ringkasan dari DSB.
 - **[FAKTA]** POR tidak menyediakan API publik untuk aplikasi lain. `routes/api.php` hanya berisi rute bawaan Laravel Sanctum `GET /api/user`.
 - **[FAKTA]** Basis data lokal MySQL; tes memakai SQLite memori (`phpunit.xml`).
@@ -20,7 +20,7 @@ Dokumen terkait yang sudah ada: [`INTEGRASI.md`](../../INTEGRASI.md) (standar da
 
 ```text
  Pengunjung publik ──HTTPS──┐
- (peramban)                  │      ┌───────────── Aplikasi POR (Laravel 9) ─────────────┐
+ (peramban)                  │      ┌───────────── Aplikasi POR (Laravel 12) ────────────┐
                              ├────► │ Web: routes/web.php, Controller Public + Admin     │ ◄──► Dashboard PUSBIN (DSB)
  Admin POR ────HTTPS────────┘      │      middleware: auth, permission, throttle,       │      API /api/v1, bearer
  (login + 2FA atau SSO)            │      SecurityHeaders, TrackVisitor                 │

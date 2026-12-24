@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Concerns;
 
 use App\Models\Kegiatan;
 use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 
 trait GeneratesKegiatanQr
 {
@@ -20,10 +21,6 @@ trait GeneratesKegiatanQr
     {
         $url = url('/absensi/' . $kegiatan->slug);
 
-        $qrCode = new QrCode($url);
-        $qrCode->setSize(220);
-        $qrCode->setMargin(8);
-
-        return $qrCode->writeDataUri();
+        return (new PngWriter())->write(new QrCode(data: $url, size: 220, margin: 8))->getDataUri();
     }
 }

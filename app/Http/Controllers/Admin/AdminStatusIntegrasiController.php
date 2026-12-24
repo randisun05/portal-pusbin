@@ -128,7 +128,7 @@ class AdminStatusIntegrasiController extends Controller
         }
 
         return $terakhir
-            ? 'Data terakhir terkirim '.$terakhir->diffInDays(now()).' hari lalu; periksa penjadwal (integrasi:kirim).'
+            ? 'Data terakhir terkirim '.(int) $terakhir->diffInDays(now()).' hari lalu; periksa penjadwal (integrasi:kirim).'
             : 'Belum ada data yang pernah terkirim ke Dashboard; periksa penjadwal (integrasi:kirim).';
     }
 

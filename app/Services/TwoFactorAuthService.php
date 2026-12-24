@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
@@ -46,11 +47,8 @@ class TwoFactorAuthService
             $secret
         );
 
-        $qrCode = new QrCode($url);
-        $qrCode->setSize(240);
-        $qrCode->setMargin(24); // zona hening >= 4 modul agar mudah dipindai kamera
-
-        return $qrCode->writeDataUri();
+        // Margin 24: zona hening >= 4 modul agar mudah dipindai kamera.
+        return (new PngWriter())->write(new QrCode(data: $url, size: 240, margin: 24))->getDataUri();
     }
 
     /**

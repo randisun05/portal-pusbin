@@ -8,8 +8,8 @@ Repo publik: dokumen ini hanya memuat NAMA variabel dan fungsinya. Nilai, host, 
 
 | Komponen | Isi |
 |---|---|
-| PHP | `^8.0.2` di `composer.json`; tes dijalankan di PHP 8.3. **[FAKTA]** |
-| Laravel | 9.x. **[FAKTA]** |
+| PHP | `^8.3` di `composer.json`; tes dijalankan di PHP 8.3 dan 8.4. `composer.lock` dikunci agar bisa dipasang di keduanya (`config.platform.php`). **[FAKTA]** |
+| Laravel | 12.x. **[FAKTA]** |
 | Basis data | MySQL (lokal); SQLite memori untuk tes. Versi produksi: **[PERLU DILENGKAPI TIM]** |
 | Composer, Node + npm | Composer untuk PHP; npm untuk Vite (`npm run build`). **[FAKTA]** |
 | Paket penting | `anthropic-ai/sdk`, `laravel/sanctum`, `barryvdh/laravel-dompdf` (PDF sertifikat), `maatwebsite/excel` (ekspor), `pragmarx/google2fa` (2FA). **[FAKTA]** |

@@ -1,6 +1,6 @@
 # Portal Pusbin (POR)
 
-Laravel 9, Blade. Bagian dari ekosistem integrasi Dit. JF MASN; catatan integrasi ada di `INTEGRASI.md`.
+Laravel 12 (PHP 8.3 atau 8.4), Blade. Bagian dari ekosistem integrasi Dit. JF MASN; catatan integrasi ada di `INTEGRASI.md`.
 
 
 ## Aturan komando integrasi (ditetapkan pengguna, 30 Nov 2026)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Concerns;
 
 use App\Models\Sertifikat;
 use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 
 trait GeneratesSertifikatQr
 {
@@ -17,10 +18,6 @@ trait GeneratesSertifikatQr
     {
         $url = url('/verifikasi-sertifikat') . '?nomor=' . urlencode($sertifikat->nomor_sertifikat);
 
-        $qrCode = new QrCode($url);
-        $qrCode->setSize(180);
-        $qrCode->setMargin(6);
-
-        return $qrCode->writeDataUri();
+        return (new PngWriter())->write(new QrCode(data: $url, size: 180, margin: 6))->getDataUri();
     }
 }

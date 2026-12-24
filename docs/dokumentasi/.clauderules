@@ -19,7 +19,7 @@
 
 ## 1. Stack dan perintah
 
-- Laravel 9, PHP 8.x, Blade, MySQL (lokal), SQLite memori untuk tes.
+- Laravel 12, PHP 8.3 atau 8.4, Blade, MySQL (lokal), SQLite memori untuk tes.
 - Tes: `php -d memory_limit=1G vendor/bin/phpunit` (boleh `--filter "A|B"`). Jalankan seluruh suite sebelum commit yang menyentuh logika.
 - Berkas bisa berakhir baris CRLF. Pertahankan akhir baris yang ada saat mengedit.
 - Jangan memakai PowerShell untuk menulis berkas berisi UTF-8; pakai alat tulis berkas atau skrip Python/Bash.

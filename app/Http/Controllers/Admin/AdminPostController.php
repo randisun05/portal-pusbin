@@ -49,7 +49,7 @@ class AdminPostController extends Controller
         $validateData = $request->validate([
             'title' => 'required',
             'category_id' => 'required',
-            'image' => '|image|mimes:jpeg,png,jpg,gif,svg|max:2048|nullable',
+            'image' => '|image:allow_svg|mimes:jpeg,png,jpg,gif,svg|max:2048|nullable',
             'body' => 'required'
 
         ]);
