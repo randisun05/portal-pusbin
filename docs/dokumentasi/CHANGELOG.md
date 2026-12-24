@@ -7,7 +7,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 ## [Unreleased]
 
 ### Added
-- Notula per kegiatan (Kegiatan > Notula): tulis draf, tindak lanjut, sahkan (terkunci sampai dibuka kembali), cetak PDF, dan pilih internal atau tampil di halaman publik kegiatan. Izin baru `manage-notula`, diberikan ke peran Admin lewat migrasi `2026_12_24_000001`; Editor tidak mendapatkannya. Isi notula tidak disalin ke jejak audit dan tidak dikirim ke Dashboard.
+- Notula kegiatan (Kegiatan > Notula) dan notula rapat internal (menu Notula): tulis draf, tindak lanjut, sahkan (terkunci sampai dibuka kembali), cetak PDF. Notula kegiatan bisa ditampilkan di halaman publik kegiatan; rapat internal tidak pernah bisa. Izin baru `manage-notula`, diberikan ke peran Admin lewat migrasi `2026_12_24_000001`; Editor tidak mendapatkannya. Isi notula tidak disalin ke jejak audit dan tidak dikirim ke Dashboard.
 
 ### Fixed
 - Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.

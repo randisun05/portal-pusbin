@@ -12,26 +12,72 @@ use Illuminate\Support\Str;
 
 class AdminNotulaController extends Controller
 {
-    public function edit(Kegiatan $kegiatan)
+    public function index()
     {
-        return view('admin.kegiatan.notula', [
-            'kegiatan' => $kegiatan,
-            'notula' => $kegiatan->notula ?? new Notula(),
+        return view('admin.notula.index', [
+            'notulas' => Notula::with('kegiatan:id,nama,waktu')->latest()
+                ->get(['id', 'kegiatan_id', 'judul', 'waktu', 'tampil_publik', 'disahkan_pada', 'created_at']),
         ]);
     }
 
-    /** Simpan draf; dengan `aksi=sahkan`, simpan sekaligus sahkan agar ketikan terakhir ikut disahkan. */
-    public function update(Request $request, Kegiatan $kegiatan)
+    /** Formulir notula rapat internal. */
+    public function create()
     {
-        $notula = $kegiatan->notula ?? new Notula(['kegiatan_id' => $kegiatan->id]);
+        return view('admin.notula.form', ['notula' => new Notula(), 'action' => '/admin/notula']);
+    }
 
-        if ($notula->isDisahkan()) {
-            return $this->kembali($kegiatan)->with('error', 'Notula sudah disahkan. Buka kembali dulu bila ingin mengubahnya.');
+    public function store(Request $request)
+    {
+        return $this->simpan($request, new Notula());
+    }
+
+    /** Pintu dari daftar Kegiatan: buka notula yang sudah ada, atau formulir kosong. */
+    public function createKegiatan(Kegiatan $kegiatan)
+    {
+        if ($kegiatan->notula) {
+            return $this->kembali($kegiatan->notula);
         }
 
+        return view('admin.notula.form', [
+            'notula' => (new Notula(['kegiatan_id' => $kegiatan->id]))->setRelation('kegiatan', $kegiatan),
+            'action' => "/admin/kegiatan/{$kegiatan->id}/notula",
+        ]);
+    }
+
+    public function storeKegiatan(Request $request, Kegiatan $kegiatan)
+    {
+        if ($kegiatan->notula) {
+            return $this->kembali($kegiatan->notula)->with('error', 'Notula kegiatan ini sudah dibuat oleh admin lain. Ini isinya.');
+        }
+
+        return $this->simpan($request, (new Notula(['kegiatan_id' => $kegiatan->id]))->setRelation('kegiatan', $kegiatan));
+    }
+
+    public function edit(Notula $notula)
+    {
+        return view('admin.notula.form', ['notula' => $notula, 'action' => "/admin/notula/{$notula->id}"]);
+    }
+
+    public function update(Request $request, Notula $notula)
+    {
+        if ($notula->isDisahkan()) {
+            return $this->kembali($notula)->with('error', 'Notula sudah disahkan. Buka kembali dulu bila ingin mengubahnya.');
+        }
+
+        return $this->simpan($request, $notula);
+    }
+
+    /** Simpan draf; dengan `aksi=sahkan`, simpan sekaligus sahkan agar ketikan terakhir ikut disahkan. */
+    private function simpan(Request $request, Notula $notula)
+    {
+        $internal = $notula->isRapatInternal();
         $sahkan = $request->input('aksi') === 'sahkan';
 
-        $data = $request->validate([
+        $data = $request->validate(($internal ? [
+            'judul' => 'required|string|max:255',
+            'waktu' => 'required|date',
+            'peserta' => 'nullable|string|max:5000',
+        ] : []) + [
             'tempat' => 'nullable|string|max:255',
             'pimpinan' => ($sahkan ? 'required' : 'nullable').'|string|max:255',
             'notulis' => ($sahkan ? 'required' : 'nullable').'|string|max:255',
@@ -45,12 +91,18 @@ class AdminNotulaController extends Controller
             'tindak_lanjut.*.penanggung_jawab' => 'nullable|string|max:255',
             'tindak_lanjut.*.tenggat' => 'nullable|date_format:Y-m-d',
         ], [
+            'judul.required' => 'Judul rapat wajib diisi.',
+            'waktu.required' => 'Waktu rapat wajib diisi.',
             'pimpinan.required' => 'Pimpinan wajib diisi sebelum disahkan.',
             'notulis.required' => 'Notulis wajib diisi sebelum disahkan.',
             'isi.required' => 'Isi notula wajib diisi sebelum disahkan.',
             'tindak_lanjut.*.uraian.required_with' => 'Uraian tindak lanjut wajib diisi.',
             'tindak_lanjut.*.tenggat.date_format' => 'Tenggat tindak lanjut tidak valid.',
         ]);
+
+        if ($internal) {
+            $notula->fill(['judul' => $data['judul'], 'waktu' => $data['waktu'], 'peserta' => $data['peserta'] ?? null]);
+        }
 
         $notula->fill([
             'tempat' => $data['tempat'] ?? null,
@@ -72,56 +124,59 @@ class AdminNotulaController extends Controller
 
         $aksi = $notula->exists ? 'updated' : 'created';
         $notula->save();
-        $this->catat($aksi, $kegiatan, $notula, $sahkan ? 'disahkan' : 'disimpan sebagai draf');
+        $this->catat($aksi, $notula, $sahkan ? 'disahkan' : 'disimpan sebagai draf');
 
-        return $this->kembali($kegiatan)->with('success', $sahkan ? 'Notula Berhasil Disahkan' : 'Draf Notula Berhasil Disimpan');
+        return $this->kembali($notula)->with('success', $sahkan ? 'Notula Berhasil Disahkan' : 'Draf Notula Berhasil Disimpan');
     }
 
     /** Kembalikan ke draf. Tampilan publik ikut dimatikan supaya revisi tidak langsung terbit. */
-    public function buka(Kegiatan $kegiatan)
+    public function buka(Notula $notula)
     {
-        $notula = $this->notulaDisahkan($kegiatan);
+        abort_unless($notula->isDisahkan(), 404);
         $notula->update(['disahkan_pada' => null, 'disahkan_oleh' => null, 'tampil_publik' => false]);
-        $this->catat('updated', $kegiatan, $notula, 'dibuka kembali');
+        $this->catat('updated', $notula, 'dibuka kembali');
 
-        return $this->kembali($kegiatan)->with('success', 'Notula Dibuka Kembali Sebagai Draf');
+        return $this->kembali($notula)->with('success', 'Notula Dibuka Kembali Sebagai Draf');
     }
 
-    public function tampil(Request $request, Kegiatan $kegiatan)
+    /** Hanya notula kegiatan yang sudah sah. Rapat internal tidak punya jalan ke publik. */
+    public function tampil(Request $request, Notula $notula)
     {
-        $notula = $this->notulaDisahkan($kegiatan);
+        abort_if($notula->isRapatInternal() || ! $notula->isDisahkan(), 404);
         $publik = $request->validate(['tampil_publik' => 'required|boolean'])['tampil_publik'];
         $notula->update(['tampil_publik' => $publik]);
-        $this->catat('updated', $kegiatan, $notula, $publik ? 'ditampilkan ke publik' : 'dijadikan internal');
+        $this->catat('updated', $notula, $publik ? 'ditampilkan ke publik' : 'dijadikan internal');
 
-        return $this->kembali($kegiatan)->with('success', $publik ? 'Notula Ditampilkan ke Publik' : 'Notula Dijadikan Internal');
+        return $this->kembali($notula)->with('success', $publik ? 'Notula Ditampilkan ke Publik' : 'Notula Dijadikan Internal');
     }
 
-    public function pdf(Kegiatan $kegiatan)
+    public function destroy(Notula $notula)
     {
-        abort_unless($kegiatan->notula, 404);
+        if ($notula->isDisahkan()) {
+            return $this->kembali($notula)->with('error', 'Notula yang sudah disahkan tidak bisa dihapus. Buka kembali dulu.');
+        }
 
-        return Pdf::loadView('admin.kegiatan.notula-pdf', [
-            'kegiatan' => $kegiatan,
-            'notula' => $kegiatan->notula,
-            'jumlahHadir' => $kegiatan->absensis->filter->sudahHadir()->count(),
-        ])->setPaper('a4', 'portrait')->download('Notula-'.Str::limit(Str::slug($kegiatan->nama), 60, '').'.pdf');
+        $notula->delete();
+        $this->catat('deleted', $notula, 'dihapus');
+
+        return redirect('/admin/notula')->with('success', 'Notula Berhasil Dihapus');
     }
 
-    private function notulaDisahkan(Kegiatan $kegiatan): Notula
+    public function pdf(Notula $notula)
     {
-        abort_unless($kegiatan->notula?->isDisahkan(), 404);
-
-        return $kegiatan->notula;
+        return Pdf::loadView('admin.notula.pdf', [
+            'notula' => $notula,
+            'jumlahHadir' => $notula->kegiatan?->absensis->filter->sudahHadir()->count(),
+        ])->setPaper('a4', 'portrait')->download('Notula-'.Str::limit(Str::slug($notula->namaAcara()), 60, '').'.pdf');
     }
 
-    private function kembali(Kegiatan $kegiatan)
+    private function kembali(Notula $notula)
     {
-        return redirect("/admin/kegiatan/{$kegiatan->id}/notula");
+        return redirect("/admin/notula/{$notula->id}");
     }
 
-    private function catat(string $aksi, Kegiatan $kegiatan, Notula $notula, string $kejadian): void
+    private function catat(string $aksi, Notula $notula, string $kejadian): void
     {
-        AuditLog::record($aksi, 'Notula "'.Str::limit($kegiatan->nama, 60).'" '.$kejadian, 'Notula', $notula->id);
+        AuditLog::record($aksi, 'Notula "'.Str::limit($notula->namaAcara(), 60).'" '.$kejadian, 'Notula', $notula->id);
     }
 }

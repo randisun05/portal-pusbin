@@ -23,8 +23,9 @@
 </head>
 <body>
     <div class="header">
-        <h1>Notula Kegiatan</h1>
+        <h1>{{ $notula->isRapatInternal() ? 'Notula Rapat' : 'Notula Kegiatan' }}</h1>
         <div class="sub">Direktorat Jabatan Fungsional Manajemen Aparatur Sipil Negara - Badan Kepegawaian Negara</div>
+        @if($notula->isRapatInternal())<div class="sub">INTERNAL - TIDAK UNTUK DIPUBLIKASIKAN</div>@endif
     </div>
 
     @unless($notula->isDisahkan())
@@ -32,12 +33,16 @@
     @endunless
 
     <table class="meta">
-        <tr><td style="width: 130px;">Nama Kegiatan</td><td>: {{ $kegiatan->nama }}</td></tr>
-        <tr><td>Waktu Pelaksanaan</td><td>: {{ strtotime((string) $kegiatan->waktu) ? \Carbon\Carbon::parse($kegiatan->waktu)->locale('id')->isoFormat('dddd, D MMMM YYYY, HH.mm') : ($kegiatan->waktu ?: '-') }}</td></tr>
+        <tr><td style="width: 130px;">{{ $notula->isRapatInternal() ? 'Judul Rapat' : 'Nama Kegiatan' }}</td><td>: {{ $notula->namaAcara() }}</td></tr>
+        <tr><td>Waktu Pelaksanaan</td><td>: {{ $notula->waktuAcara('dddd, D MMMM YYYY, HH.mm') }}</td></tr>
         <tr><td>Tempat</td><td>: {{ $notula->tempat ?: '-' }}</td></tr>
         <tr><td>Pimpinan</td><td>: {{ $notula->pimpinan ?: '-' }}</td></tr>
         <tr><td>Notulis</td><td>: {{ $notula->notulis ?: '-' }}</td></tr>
+        @if($notula->isRapatInternal())
+        <tr><td>Peserta</td><td>: {{ collect(preg_split('/\R/', (string) $notula->peserta))->map(fn ($n) => trim($n))->filter()->implode(', ') ?: '-' }}</td></tr>
+        @else
         <tr><td>Peserta Hadir</td><td>: {{ $jumlahHadir }} orang (menurut presensi)</td></tr>
+        @endif
     </table>
 
     <h2>Pembahasan dan Kesimpulan</h2>
@@ -45,7 +50,7 @@
 
     @if($notula->tindak_lanjut)
         <h2>Tindak Lanjut</h2>
-        @include('admin.kegiatan._tindak-lanjut', ['baris' => $notula->tindak_lanjut])
+        @include('admin.notula._tindak-lanjut', ['baris' => $notula->tindak_lanjut])
     @endif
 
     <table class="ttd">

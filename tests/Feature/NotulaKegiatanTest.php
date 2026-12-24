@@ -27,25 +27,33 @@ class NotulaKegiatanTest extends TestCase
             'tindak_lanjut' => [['uraian' => 'Susun panduan', 'penanggung_jawab' => 'Tim Uji', 'tenggat' => '2026-12-31'], ['uraian' => '', 'penanggung_jawab' => '', 'tenggat' => '']]];
     }
 
+    private function url(Kegiatan $k): string
+    {
+        $id = $k->notula()->value('id');
+
+        return $id ? "/admin/notula/{$id}" : "/admin/kegiatan/{$k->id}/notula";
+    }
+
     private function kirim(Kegiatan $k, array $ubah = [])
     {
-        return $this->actingAs(User::factory()->create())->put("/admin/kegiatan/{$k->id}/notula", $this->isian($ubah));
+        return $this->actingAs(User::factory()->create())->{$k->notula()->exists() ? 'put' : 'post'}($this->url($k), $this->isian($ubah));
     }
 
     public function test_draf_tersimpan_dan_tidak_tampil_ke_publik(): void
     {
         $k = $this->kegiatan();
-        $this->kirim($k)->assertSessionHasNoErrors()->assertRedirect("/admin/kegiatan/{$k->id}/notula");
+        $this->kirim($k)->assertSessionHasNoErrors()->assertRedirect($this->url($k));
 
         $n = $k->notula()->first();
         $this->assertFalse($n->isDisahkan());
         // assertEquals: MySQL menyusun ulang urutan kunci JSON.
         $this->assertEquals([['uraian' => 'Susun panduan', 'penanggung_jawab' => 'Tim Uji', 'tenggat' => '2026-12-31']], $n->tindak_lanjut);
-        $this->get("/admin/kegiatan/{$k->id}/notula")->assertOk()->assertSee('rahasia-uji')->assertSee('Susun panduan');
+        $this->get("/admin/kegiatan/{$k->id}/notula")->assertRedirect($this->url($k));
+        $this->get($this->url($k))->assertOk()->assertSee('rahasia-uji')->assertSee('Susun panduan');
         $this->get('/admin/kegiatan')->assertOk()->assertSee('Notula (Draf)')->assertSee('beserta notulanya');
 
         // Draf tidak bisa ditampilkan, dan nilai yang dipaksakan pun tetap disembunyikan.
-        $this->post("/admin/kegiatan/{$k->id}/notula/tampil", ['tampil_publik' => 1])->assertNotFound();
+        $this->post($this->url($k)."/tampil", ['tampil_publik' => 1])->assertNotFound();
         $n->update(['tampil_publik' => true]);
         $this->get('/kegiatan/bimtek-uji')->assertOk()->assertDontSee('rahasia-uji');
     }
@@ -60,10 +68,10 @@ class NotulaKegiatanTest extends TestCase
         $this->kirim($k, ['isi' => 'diubah'])->assertSessionHas('error');
         $this->assertStringContainsString('rahasia-uji', $k->notula()->first()->isi);
 
-        $this->post("/admin/kegiatan/{$k->id}/notula/tampil", ['tampil_publik' => 1]);
+        $this->post($this->url($k)."/tampil", ['tampil_publik' => 1]);
         $this->get('/kegiatan/bimtek-uji')->assertSee('rahasia-uji')->assertSee('Susun panduan')->assertSee('31 Desember 2026');
 
-        $this->post("/admin/kegiatan/{$k->id}/notula/buka");
+        $this->post($this->url($k)."/buka");
         $n = $k->notula()->first();
         $this->assertFalse($n->isDisahkan());
         $this->assertFalse($n->tampil_publik);
@@ -93,10 +101,17 @@ class NotulaKegiatanTest extends TestCase
     public function test_pdf_bisa_diunduh(): void
     {
         $k = $this->kegiatan();
-        $admin = User::factory()->create();
-        $this->actingAs($admin)->get("/admin/kegiatan/{$k->id}/notula/pdf")->assertNotFound();
         $this->kirim($k);
-        $this->get("/admin/kegiatan/{$k->id}/notula/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->get($this->url($k)."/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_notula_kedua_untuk_kegiatan_yang_sama_tidak_menimpa(): void
+    {
+        $k = $this->kegiatan();
+        $this->kirim($k);
+        $this->post("/admin/kegiatan/{$k->id}/notula", $this->isian(['isi' => 'tertimpa']))->assertSessionHas('error');
+        $this->assertStringContainsString('rahasia-uji', $k->notula()->first()->isi);
+        $this->assertSame(1, Notula::count());
     }
 
     public function test_perlu_izin_kelola_notula(): void

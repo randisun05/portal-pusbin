@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Services\HtmlSanitizer;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Notula satu kegiatan. Alurnya: draf, lalu disahkan (terkunci), lalu boleh ditampilkan ke publik.
+ * Notula satu kegiatan, atau notula rapat internal bila kegiatan_id kosong.
+ * Alurnya: draf, lalu disahkan (terkunci). Hanya notula kegiatan yang boleh ditampilkan ke publik;
+ * rapat internal tidak pernah (keputusan pengguna 2026-12-24).
  * Sengaja tidak memakai trait Auditable: trait itu menyalin isi perubahan ke jejak audit, padahal
  * isi notula bisa internal. Jejaknya dicatat tanpa isi di AdminNotulaController.
  */
@@ -17,6 +20,7 @@ class Notula extends Model
     protected $casts = [
         'tindak_lanjut' => 'array',
         'tampil_publik' => 'boolean',
+        'waktu' => 'datetime',
         'disahkan_pada' => 'datetime',
     ];
 
@@ -40,10 +44,28 @@ class Notula extends Model
         return $this->disahkan_pada !== null;
     }
 
-    /** Draf tidak pernah tampil ke publik, apa pun nilai tampil_publik. */
+    public function isRapatInternal(): bool
+    {
+        return $this->kegiatan_id === null;
+    }
+
+    public function namaAcara(): string
+    {
+        return (string) ($this->isRapatInternal() ? $this->judul : $this->kegiatan?->nama);
+    }
+
+    /** Waktu acara dalam bahasa Indonesia; teks waktu kegiatan lama yang tidak terbaca ditampilkan apa adanya. */
+    public function waktuAcara(string $format = 'D MMMM YYYY, HH.mm'): string
+    {
+        $waktu = (string) ($this->isRapatInternal() ? $this->waktu : $this->kegiatan?->waktu);
+
+        return strtotime($waktu) ? Carbon::parse($waktu)->locale('id')->isoFormat($format) : ($waktu ?: '-');
+    }
+
+    /** Draf dan rapat internal tidak pernah tampil ke publik, apa pun nilai tampil_publik. */
     public function isTampilPublik(): bool
     {
-        return $this->isDisahkan() && $this->tampil_publik;
+        return ! $this->isRapatInternal() && $this->isDisahkan() && $this->tampil_publik;
     }
 
     /** True bila HTML dari editor tidak memuat teks sama sekali. */

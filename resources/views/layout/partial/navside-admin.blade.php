@@ -162,6 +162,14 @@
                 </a>
               </li>
               @endif
+              @if($me->hasPermission('manage-notula'))
+              <li class="menu-item {{ Request::is('admin/notula', 'admin/notula/*') ? 'active' : '' }}">
+                <a href="/admin/notula" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                  <div data-i18n="Analytics">Notula</div>
+                </a>
+              </li>
+              @endif
               @if($me->hasPermission('manage-absensi'))
               <li class="menu-item {{ Request::is('admin/absensi') || Request::is('admin/absensi/*') ? 'active' : '' }}">
                 <a href="/admin/absensi" class="menu-link">

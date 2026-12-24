@@ -7,12 +7,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Notula kegiatan (satu per kegiatan) beserta izin "Kelola Notula" untuk peran Admin. */
+    /** Notula kegiatan (satu per kegiatan) dan notula rapat internal (tanpa kegiatan), beserta izin "Kelola Notula" untuk peran Admin. */
     public function up()
     {
         Schema::create('notulas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kegiatan_id')->unique()->constrained()->cascadeOnDelete();
+            $table->foreignId('kegiatan_id')->nullable()->unique()->constrained()->cascadeOnDelete();
+            // Hanya untuk rapat internal; notula kegiatan memakai nama, waktu, dan presensi kegiatannya.
+            $table->string('judul')->nullable();
+            $table->dateTime('waktu')->nullable();
+            $table->text('peserta')->nullable();
             $table->string('tempat')->nullable();
             $table->string('pimpinan')->nullable();
             $table->string('notulis')->nullable();
@@ -26,7 +30,7 @@ return new class extends Migration
 
         $id = DB::table('permissions')->where('slug', 'manage-notula')->value('id')
             ?? DB::table('permissions')->insertGetId([
-                'slug' => 'manage-notula', 'label' => 'Kelola Notula Kegiatan', 'grup' => 'Operasional',
+                'slug' => 'manage-notula', 'label' => 'Kelola Notula', 'grup' => 'Operasional',
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         $admin = DB::table('roles')->where('name', \App\Models\Role::ADMIN)->value('id');

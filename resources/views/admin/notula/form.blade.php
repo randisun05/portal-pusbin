@@ -3,7 +3,7 @@
 @section('container')
 
 <div class="container-fluid">
-    <h1 class="h3 mb-2 mt-5 text-center">Notula: {{ $kegiatan->nama }}</h1>
+    <h1 class="h3 mb-2 mt-5 text-center">{{ $notula->isRapatInternal() ? 'Notula Rapat Internal' : 'Notula: '.$notula->namaAcara() }}</h1>
 
     @foreach (['success' => 'success', 'error' => 'danger'] as $kunci => $warna)
         @if (session()->has($kunci))
@@ -29,23 +29,28 @@
             <div>
                 @if($notula->isDisahkan())
                     <span class="badge bg-success">Disahkan</span>
-                    <span class="badge {{ $notula->tampil_publik ? 'bg-info' : 'bg-secondary' }}">{{ $notula->tampil_publik ? 'Tampil Publik' : 'Internal' }}</span>
+                    <span class="badge {{ $notula->tampil_publik ? 'bg-info' : 'bg-secondary' }}">{{ $notula->isRapatInternal() ? 'Rapat Internal' : ($notula->isTampilPublik() ? 'Tampil Publik' : 'Internal') }}</span>
                     <span class="text-muted small ms-2">{{ $notula->disahkan_pada->format('d/m/Y H:i') }}{{ $notula->pengesah ? ' oleh '.$notula->pengesah->name : '' }}</span>
                 @else
                     <span class="badge bg-secondary">{{ $notula->exists ? 'Draf' : 'Belum ada notula' }}</span>
-                    <span class="text-muted small ms-2">Hanya terlihat oleh admin. Bisa ditampilkan ke publik setelah disahkan.</span>
+                    <span class="text-muted small ms-2">{{ $notula->isRapatInternal() ? 'Rapat internal: hanya terlihat oleh admin dan tidak bisa dipublikasikan.' : 'Hanya terlihat oleh admin. Bisa ditampilkan ke publik setelah disahkan.' }}</span>
                 @endif
             </div>
             <div>
                 @if($notula->exists)
-                    <a href="/admin/kegiatan/{{ $kegiatan->id }}/notula/pdf" class="btn btn-outline-secondary btn-sm">Unduh PDF</a>
+                    <a href="/admin/notula/{{ $notula->id }}/pdf" class="btn btn-outline-secondary btn-sm">Unduh PDF</a>
                 @endif
-                <a href="/admin/kegiatan" class="btn btn-outline-secondary btn-sm">Kembali ke Daftar Kegiatan</a>
+                <a href="/admin/notula" class="btn btn-outline-secondary btn-sm">Daftar Notula</a>
             </div>
         </div>
         <div class="card-body">
         @if($notula->isDisahkan())
             <dl class="row">
+                @if($notula->isRapatInternal())
+                <dt class="col-md-2">Judul Rapat</dt><dd class="col-md-10">{{ $notula->judul }}</dd>
+                <dt class="col-md-2">Peserta</dt><dd class="col-md-10" style="white-space: pre-line;">{{ $notula->peserta ?: '-' }}</dd>
+                @endif
+                <dt class="col-md-2">Waktu</dt><dd class="col-md-10">{{ $notula->waktuAcara() }}</dd>
                 <dt class="col-md-2">Tempat</dt><dd class="col-md-10">{{ $notula->tempat ?: '-' }}</dd>
                 <dt class="col-md-2">Pimpinan</dt><dd class="col-md-10">{{ $notula->pimpinan }}</dd>
                 <dt class="col-md-2">Notulis</dt><dd class="col-md-10">{{ $notula->notulis }}</dd>
@@ -54,10 +59,11 @@
             <div class="border rounded p-3 mb-4">{!! $notula->isi !!}</div>
             @if($notula->tindak_lanjut)
                 <h2 class="h5">Tindak Lanjut</h2>
-                <div class="table-responsive">@include('admin.kegiatan._tindak-lanjut', ['baris' => $notula->tindak_lanjut])</div>
+                <div class="table-responsive">@include('admin.notula._tindak-lanjut', ['baris' => $notula->tindak_lanjut])</div>
             @endif
             <div class="d-flex flex-wrap gap-2 mt-3">
-                <form action="/admin/kegiatan/{{ $kegiatan->id }}/notula/tampil" method="POST">
+                @unless($notula->isRapatInternal())
+                <form action="/admin/notula/{{ $notula->id }}/tampil" method="POST">
                     @csrf
                     <input type="hidden" name="tampil_publik" value="{{ $notula->tampil_publik ? 0 : 1 }}">
                     @if($notula->tampil_publik)
@@ -66,7 +72,8 @@
                         <button class="btn btn-primary" onclick="return confirm('Isi notula dan tindak lanjut, termasuk nama penanggung jawab, akan bisa dibaca siapa saja di halaman kegiatan. Lanjutkan?')">Tampilkan ke Publik</button>
                     @endif
                 </form>
-                <form action="/admin/kegiatan/{{ $kegiatan->id }}/notula/buka" method="POST">
+                @endunless
+                <form action="/admin/notula/{{ $notula->id }}/buka" method="POST">
                     @csrf
                     <button class="btn btn-outline-danger" onclick="return confirm('Notula kembali menjadi draf internal dan harus disahkan ulang. Lanjutkan?')">Buka Kembali untuk Diubah</button>
                 </form>
@@ -75,9 +82,21 @@
             @php
                 $baris = array_values(old('tindak_lanjut', $errors->any() ? [] : ($notula->tindak_lanjut ?? []))) ?: [[]];
             @endphp
-            <form action="/admin/kegiatan/{{ $kegiatan->id }}/notula" method="POST">
-                @method('put')
+            <form action="{{ $action }}" method="POST">
+                @if($notula->exists) @method('put') @endif
                 @csrf
+                @if($notula->isRapatInternal())
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label for="judul" class="form-label">Judul Rapat</label>
+                        <input type="text" class="form-control @error('judul') is-invalid @enderror" id="judul" name="judul" maxlength="255" value="{{ old('judul', $notula->judul) }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="waktu" class="form-label">Waktu</label>
+                        <input type="datetime-local" class="form-control @error('waktu') is-invalid @enderror" id="waktu" name="waktu" value="{{ old('waktu', $notula->waktu?->format('Y-m-d\TH:i')) }}">
+                    </div>
+                </div>
+                @endif
                 <div class="row g-3 mb-4">
                     @foreach (['tempat' => 'Tempat', 'pimpinan' => 'Pimpinan', 'notulis' => 'Notulis'] as $nama => $label)
                     <div class="col-md-4">
@@ -86,6 +105,13 @@
                     </div>
                     @endforeach
                 </div>
+
+                @if($notula->isRapatInternal())
+                <div class="mb-4">
+                    <label for="peserta" class="form-label">Peserta (satu nama per baris)</label>
+                    <textarea class="form-control @error('peserta') is-invalid @enderror" id="peserta" name="peserta" rows="4" maxlength="5000">{{ old('peserta', $notula->peserta) }}</textarea>
+                </div>
+                @endif
 
                 {{-- Lampiran tidak didukung dan coretan dibuang HtmlSanitizer, jadi tombolnya disembunyikan. --}}
                 <style>.trix-button-group--file-tools, .trix-button--icon-strike { display: none !important; }</style>
@@ -123,6 +149,13 @@
                     <button type="submit" name="aksi" value="sahkan" class="btn btn-success ms-2" onclick="return confirm('Simpan dan sahkan notula ini? Setelah disahkan, isinya terkunci.')">Simpan &amp; Sahkan</button>
                 </div>
             </form>
+            @if($notula->exists)
+            <form action="/admin/notula/{{ $notula->id }}" method="POST" class="mt-3">
+                @method('delete')
+                @csrf
+                <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Hapus draf notula ini? Isinya tidak bisa dikembalikan.')">Hapus Draf</button>
+            </form>
+            @endif
             <script>
                 (function () {
                     var badan = document.getElementById('baris-tindak-lanjut');

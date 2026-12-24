@@ -79,7 +79,7 @@
                             <div class="prose-content">{!! $kegiatan->notula->isi !!}</div>
                             @if($kegiatan->notula->tindak_lanjut)
                                 <h5 class="mt-4">Tindak Lanjut</h5>
-                                @include('admin.kegiatan._tindak-lanjut', ['baris' => $kegiatan->notula->tindak_lanjut])
+                                @include('admin.notula._tindak-lanjut', ['baris' => $kegiatan->notula->tindak_lanjut])
                             @endif
                         </div>
                     </div>
