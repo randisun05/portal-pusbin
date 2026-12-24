@@ -5,6 +5,26 @@ Entri teratas harus sama dengan `Paket::VERSI` (dijaga tes `KlienLaravelCekTest`
 Aturan naik: PATCH = perbaikan tanpa perubahan perilaku; MINOR = tambahan yang kompatibel; MAJOR = perubahan yang memaksa aplikasi menyesuaikan.
 `Paket::KONTRAK` = versi `docs/openapi.yaml` DSB yang dikodekan paket; naik bersama openapi.
 
+## [2.3.0] - 2026-12-24
+### Changed
+- Kiriman yang gagal sementara sampai 9 kali tidak lagi berhenti: dicoba lagi **sekali sehari** (kunci sama) sampai DSB pulih, dengan catatan
+  "sudah N kali gagal" dan tetap diperingatkan `integrasi:cek`. Baris lama yang sudah berhenti ikut dicoba lagi. "Tandai selesai" menghentikannya.
+- Rekonsiliasi memakai `App\Services\Pusbin\Rekonsiliasi`: membandingkan 30 hari terakhir (parameter `sejak`, kontrak 1.9.0) dan hanya
+  menganggap selisih bila DSB mencatat lebih sedikit daripada outbox. Kirim ulang dan pemangkasan log tidak lagi menjadi peringatan palsu.
+- `integrasi:kirim` membaca jadwal dataset pada `app.schedule_timezone` bila diisi (bawaan: `app.timezone`, tidak berubah).
+### Added
+- `Paket::KONTRAK` 1.9.0: item penghapusan `{kunci, versi, dihapus: true}` untuk `kegiatan-pembinaan`, `peserta-pembinaan`, `konsultasi` (dipakai Portal).
+### Perlu disalin ke tiap aplikasi
+- `app/Services/Pusbin/{Outbox,Paket,Rekonsiliasi}.php`, `app/Console/Commands/IntegrasiKirim.php`, `CHANGELOG.md`, `tests/Feature/IntegrasiPusbinTest.php`. Tanpa migrasi. DSB diperbarui lebih dulu.
+
+## [2.2.1] - 2026-12-24
+### Fixed
+- Nilai yang kembali ke isi lama (mis. judul jadwal A, lalu B, lalu A) kini terkirim lagi. Sebelumnya kunci outbox hanya dari isi, sehingga
+  kiriman ketiga dianggap sama dengan yang pertama dan DSB tetap menampilkan B. Kunci kini memuat kursor sumber; Backfill tanpa perubahan
+  tetap tidak menggandakan baris. Backfill pertama setelah pembaruan ini dapat membuat baris baru satu kali (aman, DSB menyaring lewat `versi`).
+### Perlu disalin ke tiap aplikasi
+- `app/Services/Pusbin/Outbox.php`, `app/Services/Pusbin/Paket.php`, `CHANGELOG.md`, `tests/Feature/IntegrasiPusbinTest.php`. Tanpa migrasi.
+
 ## [2.2.0] - 2026-12-19
 ### Added
 - **Tombol "Tandai selesai"** untuk baris outbox berstatus `sebagian` atau `gagal` (konsol Integrasi → Outbox): menutup peringatan `integrasi:cek` dengan sengaja tanpa menghapus riwayat. Wajib mengisi catatan alasan (minimal 10 huruf) dan konfirmasi. Baris TIDAK dihapus, statusnya TIDAK diubah, dan TIDAK dikirim ulang; hanya diberi penanda (`diselesaikan_pada`, `diselesaikan_oleh`, `catatan_selesai`). Baris itu tampil berlabel "selesai (catatan)", dapat disaring ("ditandai selesai"), tidak dihitung di lencana merah tab Outbox maupun badge status per dataset, dan tidak diperingatkan `integrasi:cek` (dihitung terpisah: "N ditandai selesai"). Baris `gagal` yang ditandai tidak dicoba lagi otomatis. Tombol "Kirim ulang" tetap bisa membuka kembali baris yang ditandai (penanda dibersihkan).

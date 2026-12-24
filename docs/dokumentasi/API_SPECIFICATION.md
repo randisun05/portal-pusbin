@@ -74,7 +74,7 @@ Parameter umum (**[FAKTA]**): `updated_since` (ISO 8601), `after_id`, `limit` (m
 | Kondisi | Perilaku POR | Sumber |
 |---|---|---|
 | Koneksi putus | Ulang cepat 2 kali (jeda 500 ms), lalu dianggap sementara | `PusbinClient` |
-| 5xx, 429, 401, 403 | Sementara: baris outbox dijadwal ulang 1, 5, 15, 30, 60, 120, 240, 480 menit; maks 9 percobaan; 429 memakai `Retry-After` | `Outbox` |
+| 5xx, 429, 401, 403 | Sementara: baris outbox dijadwal ulang 1, 5, 15, 30, 60, 120, 240, 480 menit; setelah 9 percobaan sekali sehari; 429 memakai `Retry-After` | `Outbox` |
 | 404, 409, status lain | Permanen: baris `ditolak`; "Kirim ulang" memberi kunci baru | `Outbox`, ADR 0006 |
 | 422 | Parameter baca ditolak → pesan konfigurasi; kirim → dilaporkan per item (`sebagian`) | `PusbinClient` |
 | Koneksi belum diatur/nonaktif | Baris tetap `menunggu` | `Outbox` |

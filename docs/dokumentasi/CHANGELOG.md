@@ -6,6 +6,11 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ## [Unreleased]
 
+### Fixed
+- Kegiatan, presensi, dan konsultasi yang dihapus di Portal kini ikut dihapus di Dashboard (kontrak 1.9.0; pasang Dashboard lebih dulu) (24 Des 2026). Berlaku untuk penghapusan sejak versi ini; survei tidak termasuk.
+- Paket klien Dashboard 2.3.0 (24 Des 2026): kiriman yang gagal 9 kali dicoba sekali sehari, tidak berhenti; rekonsiliasi membandingkan 30 hari terakhir di kedua sisi.
+- Paket klien Dashboard 2.2.1 (24 Des 2026): data yang diubah lalu dikembalikan ke isi semula (A, B, A) kini terkirim lagi; sebelumnya Dashboard tertinggal di isi tengah.
+
 ### Security
 - Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit, nomor HP Indonesia, dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
 

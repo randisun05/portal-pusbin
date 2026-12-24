@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+        \App\Integrasi\Penghapusan::daftarkan();
 
         View::composer(['layout.web.footer', 'layout.web.nav'], function ($view) {
             $view->with('profil', Profil::current());

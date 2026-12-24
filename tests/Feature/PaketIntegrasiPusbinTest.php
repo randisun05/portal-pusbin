@@ -118,6 +118,69 @@ class PaketIntegrasiPusbinTest extends TestCase
         $this->assertSame(3, IntegrasiOutbox::count());
     }
 
+    /** 2.2.1: isi yang kembali ke nilai lama adalah perubahan baru dan harus dikirim lagi. */
+    public function test_isi_yang_kembali_ke_nilai_lama_dikirim_lagi(): void
+    {
+        $this->terimaSemua();
+        $ds = IntegrasiDataset::create(['kode' => 'judul', 'kelas_sumber' => SumberJudul::class, 'aktif' => true, 'ukuran_batch' => 10]);
+        $outbox = app(Outbox::class);
+        foreach (['A', 'B', 'A'] as $n => $judul) {
+            SumberJudul::$keadaan = [$judul, (string) ($n + 1)];
+            $this->assertSame(1, $outbox->antrekan($ds->fresh()), "perubahan ke-{$n} ({$judul})");
+        }
+        $outbox->jatuhTempo()->get()->each(fn ($b) => $outbox->kirim($b));
+        $this->assertSame(['A', 'B', 'A'], array_map(fn ($r) => $r['items'][0]['nama'], $this->permintaan));
+    }
+
+    /** 2.3.0: sesudah 9 kali gagal tetap dicoba sekali sehari, bukan berhenti selamanya. */
+    public function test_gagal_berulang_dicoba_sekali_sehari_sampai_pulih(): void
+    {
+        $outbox = app(Outbox::class);
+        $outbox->tambah('hasil-ukom', [['nip' => '1']], 'lama');
+        $this->jawab['#^/api/v1/ingest/#'] = fn () => Http::response(['message' => 'sibuk'], 503);
+        Carbon::setTestNow('2026-11-29 10:00:00');
+        for ($i = 1; $i <= Outbox::MAKS_PERCOBAAN + 1; $i++) {
+            $baris = $outbox->kirim($outbox->jatuhTempo()->sole());
+            $this->assertSame(['gagal', $i], [$baris->status, $baris->percobaan]);
+            $jeda = (int) abs(now()->diffInMinutes($baris->jadwal_berikut));
+            $this->assertSame(Outbox::JEDA_MENIT[$i - 1] ?? 1440, $jeda, "percobaan ke-{$i}");
+            Carbon::setTestNow($baris->jadwal_berikut->copy()->addSecond());
+        }
+        $this->assertStringContainsString('sudah 10 kali gagal', $baris->galat_terakhir);
+
+        $baris->forceFill(['jadwal_berikut' => null])->save();                     // baris yang berhenti di paket lama
+        $this->terimaSemua();
+        $this->assertSame('terkirim', $outbox->kirim($outbox->jatuhTempo()->sole())->status);
+        Carbon::setTestNow();
+    }
+
+    /** 2.3.0: hanya DSB yang mencatat LEBIH SEDIKIT yang dianggap selisih; rentangnya sama di kedua sisi. */
+    public function test_rekonsiliasi_membandingkan_rentang_yang_sama(): void
+    {
+        $buat = fn (string $k, int $n, $kapan) => IntegrasiOutbox::create(['dataset' => 'hasil-ukom', 'idempotency_key' => $k, 'payload' => ['items' => []],
+            'jumlah_item' => $n, 'status' => 'terkirim', 'diterima' => $n, 'terkirim_pada' => $kapan]);
+        $buat('lama', 100, now()->subDays(60));                                     // log DSB-nya mungkin sudah dipangkas
+        $buat('baru', 5, now()->subDay());
+        $periksa = function (int $diterima, int $retensi = 90) {
+            $this->jawab['#/status$#'] = fn () => Http::response(['item_diterima_total' => $diterima, 'log_retensi_hari' => $retensi]);
+
+            return app(\App\Services\Pusbin\Rekonsiliasi::class)->periksa('hasil-ukom');
+        };
+
+        $r = $periksa(5);
+        $this->assertSame([true, 5, 5], [$r['cocok'], $r['dsb'], $r['aplikasi']]);
+        $this->assertStringContainsString('sejak=', end($this->permintaan)->url());
+        $this->assertTrue($periksa(8)['cocok'], 'kirim ulang tercatat dua kali di DSB');
+        $this->assertFalse($periksa(4)['cocok']);
+        $this->assertSame(6, $periksa(5, 7)['hari'], 'tidak melebihi retensi log DSB');
+
+        $outbox = app(Outbox::class);
+        $outbox->tambah('hasil-ukom', [['nip' => '1']], 'baru-antre');
+        $this->assertTrue($periksa(5)['cocok'], 'baris yang baru diantrekan belum tertahan');
+        IntegrasiOutbox::where('status', 'menunggu')->update(['status' => 'gagal']);
+        $this->assertSame(1, $periksa(5)['tertahan']);
+    }
+
     public function test_gagal_sementara_dijadwal_ulang_permanen_berhenti_dan_sebagian_dicatat(): void
     {
         $outbox = app(Outbox::class);
@@ -214,6 +277,7 @@ class PaketIntegrasiPusbinTest extends TestCase
 
     public function test_perintah_kirim_mengikuti_jadwal_cron(): void
     {
+        config(['app.schedule_timezone' => null]);       // jadwal dibaca pada app.timezone
         $this->terimaSemua();
         SumberContohPaket::$data = [['kode_ref' => 'R1', 'versi' => 1]];
         IntegrasiDataset::create(['kode' => 'contoh', 'kelas_sumber' => SumberContohPaket::class, 'aktif' => true, 'jadwal_cron' => '0 2 * * *', 'ukuran_batch' => 500]);
@@ -356,5 +420,24 @@ class SumberContohPaket implements SumberDataset
         $items = array_slice(self::$data, $mulai, $batas);
 
         return new HasilSumber($items, (string) ($mulai + count($items)));
+    }
+}
+
+/** Sumber tiruan satu butir tanpa `versi` (seperti jadwal-ukom): kursor = waktu ubah. */
+class SumberJudul implements SumberDataset
+{
+    /** @var array{0:string,1:string} [judul, waktu ubah] */
+    public static array $keadaan = ['', '0'];
+
+    public function kode(): string
+    {
+        return 'judul';
+    }
+
+    public function ambilPerubahan(?string $kursor, int $batas): HasilSumber
+    {
+        [$judul, $waktu] = self::$keadaan;
+
+        return $kursor === $waktu ? new HasilSumber([], $kursor) : new HasilSumber([['periode_ref' => 'P1', 'nama' => $judul]], $waktu);
     }
 }

@@ -201,6 +201,36 @@ class KirimLayananPembinaanTest extends TestCase
         $this->assertSame([4, $j->updated_at->getTimestamp() + SurveiKepuasan::VERSI_KONTRAK], [$items[0]['skala_maks'], $items[0]['versi']]);
     }
 
+    /** Data yang dihapus di Portal ikut dihapus di DSB (kontrak 1.9.0), hanya bila datasetnya pernah dikirim. */
+    public function test_penghapusan_masuk_outbox()
+    {
+        $k = $this->kegiatan();
+        $a = $this->absensi($k);
+        $lain = $this->absensi($k, ['nip' => '199001012020011002']);
+        $this->absensi($k, ['nip' => 'BUKAN-NIP']);
+        $kon = Konsultasi::create(['nama' => 'Pemohon', 'email' => 'x@example.com', 'nip' => self::NIP, 'instansi' => 'Pemkot X', 'deskripsi' => 'isi',
+            'jadwal' => '2026-11-20 09:00:00', 'tiket' => 'T-1', 'kode_id' => KodeKonsultasi::create(['kode' => '009', 'jenis' => 'Karier'])->id]);
+
+        $lain->delete();
+        $this->assertSame(0, IntegrasiOutbox::count(), 'belum pernah dikirim: tidak ada yang perlu dihapus di DSB');
+
+        IntegrasiDataset::query()->update(['kursor' => '2026-01-01 00:00:00|1']);
+        $ref = KegiatanPembinaan::ref($k->id);
+        Kegiatan::destroy($k->id);
+        $this->assertSame(['kegiatan-pembinaan', 'peserta-pembinaan'], IntegrasiOutbox::orderBy('id')->pluck('dataset')->all());
+        [$kegiatan, $peserta] = IntegrasiOutbox::orderBy('id')->get()->map(fn ($b) => $b->payload['items'])->all();
+        $this->assertSame([$ref, true], [$kegiatan[0]['kegiatan_ref'], $kegiatan[0]['dihapus']]);
+        $this->assertCount(1, $peserta);
+        $this->assertSame(['kegiatan_ref' => $ref, 'nip' => self::NIP], array_intersect_key($peserta[0], ['kegiatan_ref' => 1, 'nip' => 1]));
+        $terkirim = app(PesertaPembinaan::class)->ambilPerubahan(null, 10)->items[0]['versi'];
+        $this->assertGreaterThan($terkirim, $peserta[0]['versi'], 'kalah versi = tidak terhapus');
+
+        $id = $kon->id;
+        $kon->delete();
+        $item = IntegrasiOutbox::where('dataset', 'konsultasi')->sole()->payload['items'][0];
+        $this->assertSame(["POR-KON-{$id}", true], [$item['konsultasi_ref'], $item['dihapus']]);
+    }
+
     public function test_alur_penuh_lewat_outbox_ke_dsb_dan_rekonsiliasi()
     {
         ApiConnection::create(['key' => 'pusbin', 'base_url' => 'https://dsb.test', 'token' => 'pusbin_rahasia', 'timeout' => 5, 'is_active' => true]);
