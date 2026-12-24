@@ -44,7 +44,7 @@ Kriteria uji menunjuk ke berkas tes yang sudah ada di `tests/Feature` bila ada. 
 | ID | Nama | Input → Output | Aturan bisnis | Kasus tepi | Kriteria uji |
 |---|---|---|---|---|---|
 | FI-01 | Koneksi DSB | URL dasar, token, timeout → `api_connections` | Token terenkripsi, tak pernah ditampilkan; uji koneksi `ping` **[FAKTA]** | Koneksi nonaktif → antrean menunggu, tidak ditolak | `IntegrasiPusbinTest`, `PaketIntegrasiPusbinTest` |
-| FI-02 | Kirim dataset | perubahan tabel → outbox → `POST /api/v1/ingest/{dataset}` | Maks 500 item; `Idempotency-Key`; jadwal ulang 1-480 menit; 9 percobaan **[FAKTA]** | 409 konflik kunci → ditolak permanen; kirim ulang memberi kunci baru | `IntegrasiPusbinTest`, `KirimLayananPembinaanTest` |
+| FI-02 | Kirim dataset | perubahan tabel → outbox → `POST /api/v1/ingest/{dataset}` | Maks 500 item; `Idempotency-Key`; jadwal ulang 1-480 menit; setelah 9 percobaan sekali sehari **[FAKTA]** | 409 konflik kunci → ditolak permanen; kirim ulang memberi kunci baru | `IntegrasiPusbinTest`, `KirimLayananPembinaanTest` |
 | FI-03 | Normalisasi peserta dan kegiatan | data lama → terpetakan ke referensi | Nilai tak terpetakan dikirim sebagai `referensi-usulan` | Jabatan lama tanpa jenjang | `NormalisasiPesertaTest`, `NormalisasiKegiatanTest` |
 | FI-04 | Sinkron referensi | DSB → tabel referensi | Berkursor `updated_since`/`after_id`; harian 01:30 **[FAKTA]** | DSB mati → dicoba lagi | `PaketIntegrasiPusbinTest` |
 | FI-05 | Sinkron jadwal ukom | DSB → `jadwal_ukom_dsb` | Tiap jam; kursor `generated_at` disimpan hanya setelah sukses **[FAKTA]** | Baris `batal` ikut disalin | `JadwalUkomDsbTest` |

@@ -64,7 +64,7 @@ Formulir publik ─► tabel POR ─► Sumber::ambilPerubahan(kursor) ─► Ou
                                                   PusbinClient::kirimSatu  POST /api/v1/ingest/{dataset}
                                                                       │
                                       sukses ─► status terkirim/sebagian   gagal sementara ─► jadwal ulang
-                                                                      │                         (1,5,15,30,60,120,240,480 menit; 9 percobaan)
+                                                                      │                         (1,5,15,30,60,120,240,480 menit; lalu harian)
                                       ditolak permanen ─► status ditolak (kirim ulang dari konsol)
 ```
 
