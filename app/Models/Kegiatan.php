@@ -44,6 +44,11 @@ class Kegiatan extends Model
         return $this->hasMany(MateriPaparan::class)->orderBy('urutan');
     }
 
+    public function notula()
+    {
+        return $this->hasOne(Notula::class);
+    }
+
     /**
      * Aturan status (keputusan pengguna 2026-12-24): Non Aktif disembunyikan dari publik serta menutup pendaftaran dan presensi;
      * Kuota Penuh tetap tampil dan bisa presensi, hanya pendaftarannya yang ditutup.

@@ -64,6 +64,13 @@ Route::prefix('admin')->group(function() {
         Route::get('/kegiatan/{kegiatan}/materi', [AdminKegiatanController::class, 'materiIndex'])->Middleware(['prevent-back-history', 'permission:manage-kegiatan']);
         Route::post('/kegiatan/{kegiatan}/materi', [AdminKegiatanController::class, 'materiStore'])->Middleware(['prevent-back-history', 'permission:manage-kegiatan']);
         Route::delete('/kegiatan/{kegiatan}/materi/{materi}', [AdminKegiatanController::class, 'materiDestroy'])->Middleware(['prevent-back-history', 'permission:manage-kegiatan']);
+        Route::middleware(['prevent-back-history', 'permission:manage-kegiatan', 'permission:manage-notula'])->prefix('/kegiatan/{kegiatan}/notula')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\AdminNotulaController::class, 'edit']);
+            Route::put('/', [\App\Http\Controllers\Admin\AdminNotulaController::class, 'update']);
+            Route::post('/buka', [\App\Http\Controllers\Admin\AdminNotulaController::class, 'buka']);
+            Route::post('/tampil', [\App\Http\Controllers\Admin\AdminNotulaController::class, 'tampil']);
+            Route::get('/pdf', [\App\Http\Controllers\Admin\AdminNotulaController::class, 'pdf']);
+        });
         Route::get('/kegiatan/{kegiatan}/qr-absensi', [AdminKegiatanController::class, 'qrAbsensi'])->Middleware(['prevent-back-history', 'permission:manage-kegiatan']);
         Route::resource('/highlight', HighlightController::class)->Middleware(['prevent-back-history', 'permission:manage-highlight']);
         Route::group(['middleware' => ['permission:manage-comment']], function () {

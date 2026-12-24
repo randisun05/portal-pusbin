@@ -70,6 +70,21 @@
                     </div>
                 </div>
             @endif
+
+            @if($kegiatan->notula?->isTampilPublik())
+                <div class="row mt-5" data-aos="fade-up">
+                    <div class="col-12">
+                        <h4 class="mb-3"><i class="bi bi-journal-text me-2"></i>Notula</h4>
+                        <div class="p-4 rounded border">
+                            <div class="prose-content">{!! $kegiatan->notula->isi !!}</div>
+                            @if($kegiatan->notula->tindak_lanjut)
+                                <h5 class="mt-4">Tindak Lanjut</h5>
+                                @include('admin.kegiatan._tindak-lanjut', ['baris' => $kegiatan->notula->tindak_lanjut])
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 </main>
