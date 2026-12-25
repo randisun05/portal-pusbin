@@ -59,7 +59,7 @@ Aturan: Models tidak memanggil Services; Services tidak memanggil Controllers; p
 - **[TINJAU]** `laravel-mail/` berisi kerangka aplikasi Laravel utuh (83 berkas terlacak git) di akar repo. Tidak dimuat oleh `composer.json` aplikasi. Tanyakan pemiliknya: dihapus, dipindah ke repo sendiri, atau dibuktikan masih dipakai.
 - **[TINJAU]** Ada dua `AdminPostController`: `app/Http/Controllers/AdminPostController.php` (hanya dipakai untuk `checkSlug` di `routes/web.php`) dan `app/Http/Controllers/Admin/AdminPostController.php` (resource utama). Risiko: perubahan dilakukan di berkas yang salah.
 - **[TINJAU]** `app/Http/Controllers/AdminHomeController.php` diimpor di `routes/web.php` tetapi tidak dipakai oleh rute mana pun yang terlihat. Beranda admin memakai `AdminDashboardController::home`.
-- **[TINJAU]** Dua berkas kosong (0 byte) terlacak git di akar repo: `satisfiable` dan `your` (kemungkinan sisa salah ketik perintah), serta `public/storage.rar`. Tidak dipakai kode.
+- **[TINJAU]** Dua berkas kosong (0 byte) terlacak git di akar repo: `satisfiable` dan `your` (kemungkinan sisa salah ketik perintah). Tidak dipakai kode.
 - **[FAKTA]** Prompt sistem dan penyamaran data pribadi chat AI sudah disatukan di `app/Services/Chat/KonteksChat.php` (sebelumnya duplikat di `AiChatService` dan `GeminiChatService`).
 
 Tindak lanjut setiap temuan harus lewat persetujuan pemilik; dokumen ini tidak menghapus apa pun.
