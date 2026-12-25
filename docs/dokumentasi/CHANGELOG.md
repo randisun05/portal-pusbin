@@ -26,6 +26,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 - Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit, nomor HP Indonesia, dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
 
 ### Changed
+- **POR-M13 (25 Des 2026):** huruf (Roboto, Raleway, Inter) dan ikon (Font Awesome 5.15.4) disimpan di `public/vendor/`, tidak lagi diambil dari Google Fonts dan cdnjs. CSP hanya mengizinkan Google untuk reCAPTCHA.
 - Status kegiatan berlaku di halaman publik: Non Aktif disembunyikan serta menutup pendaftaran dan presensi; Kuota Penuh tetap tampil dan bisa presensi, hanya pendaftarannya ditutup. Sertifikat kegiatan Non Aktif tetap bisa diunduh.
 - Upgrade Laravel 9 ke 12 dan PHP minimal 8.3 (diuji di 8.3 dan 8.4). Paket yang ikut naik versi mayor: Sanctum 4, eloquent-sluggable 12, endroid/qr-code 6, sweet-alert 7, PHPUnit 11. `doctrine/dbal` dilepas karena Laravel 12 tidak memerlukannya. Struktur aplikasi (`app/Http/Kernel.php`, `app/Console/Kernel.php`) sengaja dipertahankan; tidak ada migrasi basis data baru.
 - Laravel 12 menolak SVG pada aturan `image`. Formulir publikasi tetap menerima SVG (`image:allow_svg`); unggahan gambar lain tidak lagi menerimanya.

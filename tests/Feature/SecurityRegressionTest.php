@@ -162,17 +162,14 @@ class SecurityRegressionTest extends TestCase
 
         $csp = $response->headers->get('Content-Security-Policy');
 
-        // Aset pihak ketiga yang benar-benar dipakai (reCAPTCHA, SweetAlert2,
-        // Google Fonts, font-awesome via cdnjs) harus diizinkan...
-        foreach ([
-            'cdn.jsdelivr.net',
-            'www.google.com',
-            'www.gstatic.com',
-            'fonts.googleapis.com',
-            'fonts.gstatic.com',
-            'cdnjs.cloudflare.com',
-        ] as $domain) {
+        // Satu-satunya pihak ketiga yang masih dipakai adalah reCAPTCHA...
+        foreach (['www.google.com', 'www.gstatic.com'] as $domain) {
             $this->assertStringContainsString($domain, $csp);
+        }
+
+        // ...karena huruf, ikon, dan dialog disimpan di server sendiri (public/vendor).
+        foreach (['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'] as $domain) {
+            $this->assertStringNotContainsString($domain, $csp);
         }
 
         // ...tapi origin sembarangan tidak didaftarkan di mana pun.
@@ -180,6 +177,24 @@ class SecurityRegressionTest extends TestCase
         $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertStringContainsString("base-uri 'self'", $csp);
         $this->assertStringContainsString("form-action 'self'", $csp);
+    }
+
+    public function test_huruf_dan_ikon_dimuat_dari_server_sendiri()
+    {
+        foreach (['main-main', 'main-admin', 'admin'] as $tata) {
+            $isi = file_get_contents(resource_path("views/layout/{$tata}.blade.php"));
+            $this->assertDoesNotMatchRegularExpression('#fonts\.(googleapis|gstatic)|cdnjs|jsdelivr#', $isi, $tata);
+            $this->assertStringContainsString('vendor/huruf/huruf.css', $isi, $tata);
+        }
+
+        // Semua berkas yang dirujuk CSS harus benar-benar ada.
+        foreach (['vendor/huruf/huruf.css', 'vendor/fontawesome/css/all.min.css'] as $css) {
+            preg_match_all('#url\("?([^")]+)#', file_get_contents(public_path($css)), $m);
+            $this->assertNotEmpty($m[1], $css);
+            foreach ($m[1] as $berkas) {
+                $this->assertFileExists(dirname(public_path($css)).'/'.$berkas);
+            }
+        }
     }
 
     public function test_unsafe_eval_is_allowed_only_on_admin_routes()

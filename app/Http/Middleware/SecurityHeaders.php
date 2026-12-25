@@ -46,7 +46,7 @@ class SecurityHeaders
         // Tanpa 'unsafe-eval' semua JS admin mati (menu, dropdown, grafik). Dibatasi hanya untuk
         // area /admin (ber-login); halaman publik tetap tanpa eval. Solusi jangka panjang: ganti
         // file vendor admin dengan build produksi tanpa eval, lalu hapus pengecualian ini.
-        $scriptSrc = "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com";
+        $scriptSrc = "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com";
         if ($request->is('admin', 'admin/*')) {
             $scriptSrc = str_replace("'unsafe-inline'", "'unsafe-inline' 'unsafe-eval'", $scriptSrc);
         }
@@ -54,8 +54,8 @@ class SecurityHeaders
         $directives = [
             "default-src 'self'",
             $scriptSrc,
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
-            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
             "img-src 'self' data:",
             "frame-src https://www.google.com https://www.gstatic.com",
             "connect-src 'self' https://www.google.com https://www.gstatic.com",
