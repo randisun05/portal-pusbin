@@ -37,7 +37,7 @@
                         </div>
                         <h5 class="mb-3">{{$layanan->nama}}</h5>
                         <p class="m-0">{{$layanan->deskripsi}}</p>
-                        <a class="btn btn-square" href="{{$layanan->link}}" target="_blank"><box-icon name='up-arrow-alt'></box-icon></a></a>
+                        <a class="btn btn-square" href="{{$layanan->link}}" target="_blank"><i class="bx bx-up-arrow-alt fs-4"></i></a></a>
                     </div>
                 </div>
             </div>

@@ -11,6 +11,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 - Notula kegiatan (Kegiatan > Notula) dan notula rapat internal (menu Notula): tulis draf, tindak lanjut, sahkan (terkunci sampai dibuka kembali), cetak PDF. Notula kegiatan bisa ditampilkan di halaman publik kegiatan; rapat internal tidak pernah bisa. Izin baru `manage-notula`, diberikan ke peran Admin lewat migrasi `2026_12_24_000001`; Editor tidak mendapatkannya. Isi notula tidak disalin ke jejak audit dan tidak dikirim ke Dashboard.
 
 ### Fixed
+- **POR-M14 (25 Des 2026):** 12 ikon admin yang kosong (beranda, Layanan, Dashboard Eksternal) kini tampil; memakai huruf ikon Boxicons yang sudah ada, bukan `<box-icon>` yang skripnya tidak pernah dimuat.
 - **POR-M12 (25 Des 2026):** tombol **Daftar** kegiatan, usul konsultasi, dan pesan notifikasi kini bekerja di jaringan yang memblokir `cdn.jsdelivr.net`. Berkas dialog (SweetAlert2 11.26.29, MIT) disimpan di `public/vendor/sweetalert2/`.
 - Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.
 - Daftar Absensi, Export Excel, dan menu Sertifikat menampilkan Kehadiran (Hadir/Terdaftar); menerbitkan sertifikat untuk yang belum presensi meminta konfirmasi.

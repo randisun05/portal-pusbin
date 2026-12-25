@@ -40,12 +40,12 @@
                         <td>{{$dashboard->deskripsi}}</td>
                         <td>{{$dashboard->link}}</td>
                         <td class="text-center">
-                            <a href="/admin/dashboard/{{$dashboard->id}}" class="badge bg-info"><box-icon name='show' size='xs'></box-icon> </a>
-                            <a href="/admin/dashboard/{{$dashboard->id}}/edit" class="badge bg-warning"><box-icon type='solid' name='edit' size='xs'></box-icon></a>
+                            <a href="/admin/dashboard/{{$dashboard->id}}" class="badge bg-info"><i class="bx bx-show"></i> </a>
+                            <a href="/admin/dashboard/{{$dashboard->id}}/edit" class="badge bg-warning"><i class="bx bxs-edit"></i></a>
                             <form action="/admin/dashboard/{{$dashboard->id}}" method="POST" class="d-inline">
                                 @method('delete')
                                 @csrf
-                                <button class="badge bg-danger border-0" onclick="return confirm('Lanjutkan Untuk Menghapus Data')"><box-icon name='trash' size='xs'></box-icon></button>
+                                <button class="badge bg-danger border-0" onclick="return confirm('Lanjutkan Untuk Menghapus Data')"><i class="bx bx-trash"></i></button>
                             </form>
                         </td>
                     </tr>

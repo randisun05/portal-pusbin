@@ -6,12 +6,12 @@
     <!-- Page Heading -->
 <div class="container-fluid mt-5">
     <h1 class="text-center">Preview Dashboard {{$dashboard->nama}}</h1>
-    <a href="/admin/dashboard" class="btn btn-success"><box-icon name='arrow-back' size='xs'></box-icon>Kembali</a>
-    <a href="/admin/dashboard/{{$dashboard->id}}/edit" class="btn btn-success"><box-icon type='solid' name='edit' size='xs'></box-icon>Edit</a>
+    <a href="/admin/dashboard" class="btn btn-success"><i class="bx bx-arrow-back"></i>Kembali</a>
+    <a href="/admin/dashboard/{{$dashboard->id}}/edit" class="btn btn-success"><i class="bx bxs-edit"></i>Edit</a>
     <form action="/admin/dashboard/{{$dashboard->id}}" method="POST" class="d-inline">
         @method('delete')
         @csrf
-        <button class="btn btn-success" onclick="return confirm('Lanjutkan Hapus Dashboard')"><box-icon name='trash' size='xs'></box-icon>Delete</button>
+        <button class="btn btn-success" onclick="return confirm('Lanjutkan Hapus Dashboard')"><i class="bx bx-trash"></i>Delete</button>
     </form>
 </div>
 

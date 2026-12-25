@@ -158,7 +158,7 @@
                           <li class="d-flex mb-4 pb-1">
                             <div class="avatar flex-shrink-0 me-3">
                               <span class="avatar-initial rounded bg-label-primary"
-                                ><box-icon name='book-reader'></box-icon></span>
+                                ><i class="bx bx-book-reader fs-4"></i></span>
                             </div>
                             <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                               <div class="me-2">
@@ -172,7 +172,7 @@
                           </li>
                           <li class="d-flex mb-4 pb-1">
                             <div class="avatar flex-shrink-0 me-3">
-                              <span class="avatar-initial rounded bg-label-success"> <box-icon type='solid' name='megaphone'></box-icon></span>
+                              <span class="avatar-initial rounded bg-label-success"> <i class="bx bxs-megaphone fs-4"></i></span>
                             </div>
                             <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                               <div class="me-2">
@@ -186,7 +186,7 @@
                           </li>
                           <li class="d-flex mb-4 pb-1">
                             <div class="avatar flex-shrink-0 me-3">
-                              <span class="avatar-initial rounded bg-label-info"><box-icon name='task' ></box-icon></span>
+                              <span class="avatar-initial rounded bg-label-info"><i class="bx bx-task fs-4"></i></span>
                             </div>
                             <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                               <div class="me-2">
@@ -214,7 +214,7 @@
                   <div class="card-body">
                     <div class="card-title d-flex align-items-start justify-content-between">
                       <div class="avatar flex-shrink-0">
-                        <box-icon type='solid' name='megaphone'></box-icon>
+                        <i class="bx bxs-megaphone fs-4"></i>
                       </div>
                     </div>
                     <span class="d-block mb-1">Kategori Pengumuman</span>
@@ -228,7 +228,7 @@
                   <div class="card-body">
                     <div class="card-title d-flex align-items-start justify-content-between">
                       <div class="avatar flex-shrink-0">
-                        <box-icon name='task' ></box-icon>
+                        <i class="bx bx-task fs-4"></i>
                       </div>
                     </div>
                     <span>Kategori Kegiatan</span>
