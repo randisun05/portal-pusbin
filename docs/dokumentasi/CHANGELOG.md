@@ -12,6 +12,7 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 
 ### Fixed
 - **POR-M14 (25 Des 2026):** 12 ikon admin yang kosong (beranda, Layanan, Dashboard Eksternal) kini tampil; memakai huruf ikon Boxicons yang sudah ada, bukan `<box-icon>` yang skripnya tidak pernah dimuat.
+- Hasil uji menyeluruh (25 Des 2026): halaman publik tidak lagi bergetar saat digulir 100-140 px; pesan "Absen Berhasil" langsung terlihat di HP; pratinjau Dashboard Eksternal pas di layar HP; `/admin/faq|misi|pengetahuan/{id}` membuka halaman ubah (sebelumnya error 500) dan rute mati `checkSlug` dihapus; token formulir tidak lagi ikut di alamat saringan Absensi dan Konsultasi.
 - **POR-M12 (25 Des 2026):** tombol **Daftar** kegiatan, usul konsultasi, dan pesan notifikasi kini bekerja di jaringan yang memblokir `cdn.jsdelivr.net`. Berkas dialog (SweetAlert2 11.26.29, MIT) disimpan di `public/vendor/sweetalert2/`.
 - Kegiatan yang tanggalnya sudah lewat bisa disunting lagi (mis. dibuat Non Aktif) selama waktunya tidak diubah.
 - Daftar Absensi, Export Excel, dan menu Sertifikat menampilkan Kehadiran (Hadir/Terdaftar); menerbitkan sertifikat untuk yang belum presensi meminta konfirmasi.

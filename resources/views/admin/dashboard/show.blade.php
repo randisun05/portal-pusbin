@@ -18,16 +18,16 @@
 
     <!-- Main Content -->
 <div class="container-xxl py-5">
-    <div class="container py-5 px-lg-5 col-4 col-sm-8 col-md-6 col-lg-5 col-xl-4">
+    <div class="container py-5 px-lg-5 col-12 col-sm-8 col-md-6 col-lg-5 col-xl-4">
         <div class="row g-4">
-            <div class="col-lg-4 wow fadeInUp" data-wow-delay="0.1s">
+            <div class="col-12 wow fadeInUp" data-wow-delay="0.1s">
                 <a href="{{$dashboard->link}}" target="_blank" rel="noopener noreferrer">
                 <div class="feature-item bg-light rounded text-center p-4">
-                    @if($dashboard->image)<img src="{{asset('storage/' . $dashboard->image)}}" alt="{{ $dashboard->nama }}" class="img-fluid" style="max-width:350px">@endif
+                    @if($dashboard->image)<img src="{{asset('storage/' . $dashboard->image)}}" alt="{{ $dashboard->nama }}" class="img-fluid">@endif
                     <h5 class="mb-3">{{$dashboard->nama}}</h5>
                     <p class="m-0">{{$dashboard->deskripsi}}</p>
-                </a>
                 </div>
+                </a>
             </div>
         </div>
     </div>
