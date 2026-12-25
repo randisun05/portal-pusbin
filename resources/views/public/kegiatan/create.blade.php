@@ -97,7 +97,7 @@
 @include('layout.web.footer')
 
 <!-- Skrip SweetAlert -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('btn-konfirmasi').addEventListener('click', function() {

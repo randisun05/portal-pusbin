@@ -62,6 +62,18 @@ class PublicFormsTest extends TestCase
         $this->assertDatabaseMissing('pesan_kontaks', ['email' => 'bot@example.com']);
     }
 
+    public function test_tombol_daftar_memakai_dialog_dari_server_sendiri()
+    {
+        // Dialog konfirmasi dulu dimuat dari CDN; di jaringan yang memblokirnya tombol DAFTAR tidak bereaksi.
+        $this->makeKegiatan();
+        $berkas = 'vendor/sweetalert2/sweetalert2.all.min.js';
+        $this->assertFileExists(public_path($berkas));
+
+        foreach (['/kegiatan/sosialisasi-uji-coba/create', '/konsultasi/usul'] as $halaman) {
+            $this->get($halaman)->assertOk()->assertSee($berkas, false)->assertDontSee('cdn.jsdelivr.net', false);
+        }
+    }
+
     public function test_absensi_registration_creates_record_and_sends_email()
     {
         Mail::fake();
