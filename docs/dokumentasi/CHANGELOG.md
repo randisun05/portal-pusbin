@@ -20,6 +20,8 @@ Catatan: repo belum memakai tag rilis. **v0.1.0 adalah baseline dokumentasi** (6
 - Paket klien Dashboard 2.2.1 (24 Des 2026): data yang diubah lalu dikembalikan ke isi semula (A, B, A) kini terkirim lagi; sebelumnya Dashboard tertinggal di isi tengah.
 
 ### Security
+- `.envgit` (memuat sandi email dan `APP_KEY`) dihapus dari repo. Nilainya masih ada di riwayat git, jadi tetap harus diganti: `docs/GANTI-APP-KEY.md`.
+- Perintah `kunci:enkripsi-ulang` menulis ulang token Dashboard dan data 2FA dengan `APP_KEY` baru, supaya kunci lama bisa dibuang.
 - Chat AI hanya mengirim dokumen Repository berstatus terbit ke penyedia AI; NIP 18 digit, nomor HP Indonesia, dan surel disamarkan pada pertanyaan dan jawaban; widget memberi peringatan jangan memasukkan data pribadi.
 
 ### Changed
