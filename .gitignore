@@ -16,3 +16,8 @@ yarn-error.log
 /.vscode
 .env.docker
 .env.docker.db
+
+# Arsip tidak boleh masuk repo: storage.rar pernah memuat dokumen pegawai asli
+*.rar
+*.zip
+*.7z
