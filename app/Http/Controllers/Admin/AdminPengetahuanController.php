@@ -56,6 +56,11 @@ class AdminPengetahuanController extends Controller
         return redirect('/admin/pengetahuan')->with('success', 'Materi Pengetahuan Berhasil Ditambah');
     }
 
+    public function show(Pengetahuan $pengetahuan)
+    {
+        return redirect("/admin/pengetahuan/{$pengetahuan->id}/edit");
+    }
+
     /**
      * Show the form for editing the specified resource.
      *

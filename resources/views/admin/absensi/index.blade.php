@@ -17,7 +17,6 @@
     <div class="card shadow">
         <div class="card-header py-3 mt-2">
             <form class="row g-3" class="Absensi" action="/admin/absensi">
-                @csrf
                 <label for="category" class="form-label mb-0">Nama Kegiatan</label>
                 <div class="col-md-6">
                     <select class="form-select col-md-4 @error('kegiatan') is-invalid @enderror" name="search">

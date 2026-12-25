@@ -52,6 +52,11 @@ class AdminFaqController extends Controller
         return redirect('/admin/faq')->with('success', 'FAQ Berhasil Dibuat');
     }
 
+    public function show(Faq $faq)
+    {
+        return redirect("/admin/faq/{$faq->id}/edit");
+    }
+
     /**
      * Show the form for editing the specified resource.
      *

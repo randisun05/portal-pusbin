@@ -23,6 +23,7 @@
     .ab-emoji-option.is-selected .ab-emoji { filter: grayscale(0%); opacity: 1; transform: scale(1.2); }
     .ab-emoji-option.is-selected .ab-emoji-text { color: var(--ab-color); }
 
+    #abStepIndicator { scroll-margin-top: 118px; }
     .ab-success-wrap { text-align: center; padding: 30px 10px; position: relative; overflow: hidden; }
     .ab-success-check { width: 84px; height: 84px; border-radius: 50%; background: #71dd37; color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 2.4rem; animation: abPop .5s cubic-bezier(.26,1.36,.56,1.29); }
     @keyframes abPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -192,6 +193,11 @@
         serverError.classList.toggle('d-none', !pesan);
     }
 
+    // Tiap langkah berbeda tinggi; tanpa ini layar HP tertinggal di kaki halaman dan pesan berhasil tidak terlihat.
+    function tampilkanDariAtas() {
+        indicator.scrollIntoView({ block: 'start' });
+    }
+
     function setStepIndicator(step) {
         indicator.querySelectorAll('.ab-step-dot').forEach(function (dot) {
             var n = parseInt(dot.dataset.step, 10);
@@ -211,6 +217,7 @@
         step1.classList.remove('is-visible');
         step2.classList.add('is-visible');
         setStepIndicator(2);
+        tampilkanDariAtas();
     }
 
     if (btnLanjut) {
@@ -222,6 +229,7 @@
             step2.classList.remove('is-visible');
             step1.classList.add('is-visible');
             setStepIndicator(1);
+            tampilkanDariAtas();
         });
     }
 
@@ -304,6 +312,7 @@
             setStepIndicator(3);
             document.getElementById('abSuccessTitle').textContent = 'Absen Berhasil, ' + (namaValue || 'Peserta') + '!';
             document.getElementById('abSuccessMessage').textContent = data.message || 'Terima kasih atas kehadiran dan masukan Anda.';
+            tampilkanDariAtas();
             spawnConfetti(document.getElementById('abSuccessWrap'));
         }).catch(function (err) {
             if (err === 'ditangani') return;

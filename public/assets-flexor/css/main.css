@@ -302,10 +302,14 @@ h6 {
   box-shadow: 0px 0 18px rgba(0, 0, 0, 0.1);
 }
 
+/* Bilah atas (40px) keluar layar karena header menempel di -40px, bukan karena tingginya diubah.
+   Mengubah tinggi saat .scrolled menggeser scrollY melewati ambang 100px bolak-balik: halaman bergetar. */
+.header.sticky-top {
+  top: -40px;
+}
+
 .scrolled .header .topbar {
-  height: 0;
   visibility: hidden;
-  overflow: hidden;
 }
 
 /*--------------------------------------------------------------

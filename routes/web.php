@@ -7,7 +7,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\Middleware\PreventBackHistory;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\AdminHomeController;
-use App\Http\Controllers\AdminPostController;
 use App\Http\Controllers\AdminJadwalController;
 use App\Http\Controllers\AdminAbsensiController;
 use App\Http\Controllers\AdminKegiatanController;
@@ -47,7 +46,6 @@ Route::prefix('admin')->group(function() {
     //middleware "auth"
     Route::group(['middleware' => ['auth']], function () {
 
-        Route::get('/publikasi/checkSlug', [AdminPostController::class, 'checkSlug']);
         Route::get('/', [AdminDashboardController::class, 'home'] )->Middleware(['prevent-back-history']);
 
         // Two-Factor Authentication - swakelola per admin, tidak butuh permission khusus

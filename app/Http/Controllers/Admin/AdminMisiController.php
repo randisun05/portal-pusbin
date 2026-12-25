@@ -50,6 +50,11 @@ class AdminMisiController extends Controller
         return redirect('/admin/misi')->with('success', 'Misi Berhasil Dibuat');
     }
 
+    public function show(MisiItem $misi)
+    {
+        return redirect("/admin/misi/{$misi->id}/edit");
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
