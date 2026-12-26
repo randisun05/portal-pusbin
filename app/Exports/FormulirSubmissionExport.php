@@ -34,7 +34,7 @@ class FormulirSubmissionExport implements FromCollection, WithHeadings, WithMapp
         $baris = $this->fields->map(function ($field) use ($submission) {
             if ($field->tipe === 'file') {
                 $lampiran = $submission->lampirans->firstWhere('keterangan', "field:{$field->id}");
-                return $lampiran ? asset('storage/' . $lampiran->path) : '';
+                return $lampiran ? $lampiran->url() : '';
             }
 
             $jawaban = $submission->jawabanUntuk($field);

@@ -17,7 +17,7 @@ Dokumen seperti ini disebut **Dokumen Perancangan Teknis** (Technical Design Doc
 |---|---|
 | Aplikasi | Portal Pusbin: layanan pendukung pembinaan JF Manajemen ASN |
 | Pembaca | Tim pengembang, pengelola server, penguji, dan penilai sistem |
-| Sumber isi | Kode pada branch `integrasi` (commit `1f4384b`), dibaca langsung |
+| Sumber isi | Kode pada branch `integrasi` (sampai POR-M17), dibaca langsung |
 | Contoh data | Semua contoh memakai data tiruan |
 
 > Cara membaca: Bagian 3 cukup untuk memahami alur. Bagian 4 dipakai saat perlu rincian satu langkah. Hal yang belum pasti dikumpulkan di bagian 9.
@@ -130,7 +130,7 @@ Alur utama mengikuti satu kegiatan: dibuat admin, didaftari peserta, dihadiri, d
 | **Pemicu** | Peserta menekan Daftar. |
 | **Masukan (input)** | NIP, nama, email, jabatan, instansi, dan lampiran bila diminta. |
 | **Validasi** | Kegiatan masih dibuka dan kuota belum penuh.<br>Satu NIP satu pendaftaran per kegiatan.<br>Instansi dan jabatan dipilih dari daftar baku.<br>Lampiran paling besar 5 MB.<br>Kolom jebakan robot harus kosong.<br>Paling banyak 5 kiriman per menit. |
-| **Proses** | Data disimpan bersama kode baku instansi dan jabatan. Surel konfirmasi dikirim. |
+| **Proses** | Data disimpan bersama kode baku instansi dan jabatan. Lampiran disimpan di folder privat. Surel konfirmasi dikirim. |
 | **Teknologi** | Laravel Validation, SMTP. reCAPTCHA tersedia, tetapi sedang dinonaktifkan. |
 | **Lokasi kode** | `PublicKegiatanController`, `PesertaBaku`, `SendEmailKegiatan` |
 | **Keluaran (output)** | Baris di `absensis` dan surel konfirmasi. |
@@ -312,6 +312,7 @@ Alur utama mengikuti satu kegiatan: dibuat admin, didaftari peserta, dihadiri, d
 
 - **Akun admin:** kata sandi disimpan sebagai sidik. Verifikasi dua langkah tersedia.
 - **Kunci dan token:** disimpan tersandi di basis data.
+- **Lampiran:** disimpan di folder privat dan hanya dapat diunduh admin yang berizin.
 - **Tulisan berformat:** dibersihkan sebelum ditampilkan.
 - **Halaman publik:** nama pada verifikasi sertifikat disamarkan.
 - **Peramban:** aturan sumber skrip (CSP) dan HTTPS diterapkan.

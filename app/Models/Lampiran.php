@@ -7,7 +7,22 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Lampiran extends Model
 {
+    /** Disk privat: berkas tidak punya alamat publik. */
+    public const DISK = 'privat';
+
+    /** Izin admin yang boleh membuka lampiran, menurut pemiliknya. Pemilik lain ditolak. */
+    public const IZIN = [
+        Absensi::class => 'manage-absensi',
+        PesanKontak::class => 'manage-pesankontak',
+        FormulirSubmission::class => 'manage-formulir',
+    ];
+
     protected $guarded = ['id'];
+
+    public function url(): string
+    {
+        return url('/admin/lampiran/' . $this->id);
+    }
 
     public function lampirable(): MorphTo
     {

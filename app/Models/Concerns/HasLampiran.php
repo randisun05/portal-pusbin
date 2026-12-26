@@ -15,7 +15,7 @@ trait HasLampiran
 
     public function simpanLampiran(UploadedFile $file, string $folder = 'lampiran', ?string $keterangan = null): Lampiran
     {
-        $path = $file->store($folder, 'public');
+        $path = $file->store($folder, Lampiran::DISK);
 
         return $this->lampirans()->create([
             'path' => $path,

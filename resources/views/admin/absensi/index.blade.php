@@ -78,7 +78,7 @@
                         <td class="text-center"><span class="badge {{ $absensi->sudahHadir() ? 'bg-success' : 'bg-secondary' }}">{{ $absensi->sudahHadir() ? 'Hadir' : 'Terdaftar' }}</span></td>
                         <td class="text-center">
                             @forelse ($absensi->lampirans as $lampiran)
-                                <a href="{{ asset('storage/' . $lampiran->path) }}" target="_blank" class="badge bg-secondary text-decoration-none" title="{{ $lampiran->nama_asli }} ({{ $lampiran->ukuranFormatted() }})">
+                                <a href="{{ $lampiran->url() }}" target="_blank" class="badge bg-secondary text-decoration-none" title="{{ $lampiran->nama_asli }} ({{ $lampiran->ukuranFormatted() }})">
                                     <i class="fas fa-paperclip"></i> Unduh
                                 </a>
                             @empty

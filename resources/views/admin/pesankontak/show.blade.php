@@ -39,7 +39,7 @@
                     <th>Lampiran</th>
                     <td>
                         @forelse ($pesan->lampirans as $lampiran)
-                            <a href="{{ asset('storage/' . $lampiran->path) }}" target="_blank">
+                            <a href="{{ $lampiran->url() }}" target="_blank">
                                 <i class="fas fa-paperclip"></i> {{ $lampiran->nama_asli }} ({{ $lampiran->ukuranFormatted() }})
                             </a>
                         @empty

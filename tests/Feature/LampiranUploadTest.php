@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\Kegiatan;
 use App\Models\Lampiran;
+use App\Models\Permission;
 use App\Models\PesanKontak;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +22,7 @@ class LampiranUploadTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('privat');
     }
 
     protected function makeKegiatan(array $overrides = []): Kegiatan
@@ -54,7 +57,8 @@ class LampiranUploadTest extends TestCase
         $response->assertRedirect(route('public.absensi.index'));
         $absensi = Absensi::where('nip', '199001012020011001')->firstOrFail();
         $this->assertCount(1, $absensi->lampirans);
-        Storage::disk('public')->assertExists($absensi->lampirans->first()->path);
+        Storage::disk('privat')->assertExists($absensi->lampirans->first()->path);
+        Storage::disk('public')->assertMissing($absensi->lampirans->first()->path);
         $this->assertSame('bukti.pdf', $absensi->lampirans->first()->nama_asli);
     }
 
@@ -171,7 +175,7 @@ class LampiranUploadTest extends TestCase
         $response->assertRedirect('/about/kontak-kami');
         $pesan = PesanKontak::where('email', 'budi.lampiran@example.com')->firstOrFail();
         $this->assertCount(1, $pesan->lampirans);
-        Storage::disk('public')->assertExists($pesan->lampirans->first()->path);
+        Storage::disk('privat')->assertExists($pesan->lampirans->first()->path);
     }
 
     public function test_admin_absensi_index_shows_lampiran_download_link()
@@ -192,6 +196,8 @@ class LampiranUploadTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Unduh');
+        $response->assertSee('/admin/lampiran/' . $absensi->lampirans->first()->id);
+        $response->assertDontSee('storage/lampiran');
     }
 
     public function test_admin_pesankontak_show_displays_lampiran_link()
@@ -237,5 +243,55 @@ class LampiranUploadTest extends TestCase
             $absensi->lampirans->first()->id,
             $pesan->lampirans->first()->id
         );
+    }
+
+    private function pesanBerlampiran(): Lampiran
+    {
+        $pesan = PesanKontak::create(['nama' => 'Pengirim', 'email' => 'privat@example.com', 'pesan' => 'Isi.']);
+
+        return $pesan->simpanLampiran(UploadedFile::fake()->createWithContent('surat.pdf', 'isi-surat'));
+    }
+
+    private function adminDengan(array $izin): User
+    {
+        $role = Role::create(['name' => 'uji-lampiran', 'label' => 'Uji']);
+        foreach ($izin as $slug) {
+            $role->permissions()->attach(Permission::firstOrCreate(['slug' => $slug], ['label' => $slug])->id);
+        }
+
+        return User::factory()->create(['role_id' => $role->id]);
+    }
+
+    public function test_lampiran_hanya_dibuka_admin_yang_berizin()
+    {
+        $l = $this->pesanBerlampiran();
+
+        $this->get("/admin/lampiran/{$l->id}")->assertRedirect();
+        $this->actingAs($this->adminDengan(['manage-pesankontak']))->get("/admin/lampiran/{$l->id}")
+            ->assertOk()->assertDownload('surat.pdf')->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_admin_tanpa_izin_ditolak()
+    {
+        $l = $this->pesanBerlampiran();
+
+        $this->actingAs($this->adminDengan(['manage-absensi']))->get("/admin/lampiran/{$l->id}")->assertForbidden();
+    }
+
+    public function test_lampiran_lama_dipindahkan_dari_folder_publik()
+    {
+        $l = $this->pesanBerlampiran();
+        Storage::disk('privat')->delete($l->path);
+        Storage::disk('public')->put($l->path, 'isi-lama');
+
+        // Belum dipindahkan: admin tetap bisa mengunduh.
+        $this->actingAs(User::factory()->create())->get("/admin/lampiran/{$l->id}")->assertOk();
+        $this->artisan('lampiran:amankan', ['--periksa' => true])->assertSuccessful();
+        Storage::disk('public')->assertExists($l->path);
+
+        $this->artisan('lampiran:amankan')->assertSuccessful();
+        Storage::disk('public')->assertMissing($l->path);
+        $this->assertSame('isi-lama', Storage::disk('privat')->get($l->path));
+        $this->artisan('lampiran:amankan')->assertSuccessful();
     }
 }

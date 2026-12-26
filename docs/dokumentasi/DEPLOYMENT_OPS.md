@@ -27,7 +27,7 @@ Repo publik: dokumen ini hanya memuat NAMA variabel dan fungsinya. Nilai, host, 
 4. salin .env.example menjadi .env, isi variabel (bagian 3)
 5. php artisan key:generate                           (sekali untuk lingkungan baru)
 6. php artisan migrate                                (cadangkan basis data dulu, bagian 4)
-7. php artisan storage:link
+7. php artisan storage:link                           (lampiran pengguna tidak ikut: ada di storage/app/privat, ikut dicadangkan)
 8. pasang cron: * * * * * php artisan schedule:run
 9. buka halaman admin: Status Integrasi, pastikan lampu hijau
 ```

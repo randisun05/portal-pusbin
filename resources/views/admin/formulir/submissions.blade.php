@@ -38,7 +38,7 @@
                                         @if ($field->tipe === 'file')
                                             @php $lampiran = $submission->lampiranUntuk($field); @endphp
                                             @if ($lampiran)
-                                                <a href="{{ asset('storage/' . $lampiran->path) }}" target="_blank">
+                                                <a href="{{ $lampiran->url() }}" target="_blank">
                                                     <i class="fas fa-paperclip"></i> {{ $lampiran->nama_asli }}
                                                 </a>
                                             @else

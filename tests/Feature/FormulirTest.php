@@ -19,6 +19,7 @@ class FormulirTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        Storage::fake('privat');
     }
 
     protected function makeFormulirWithFields(): Formulir
@@ -267,7 +268,7 @@ class FormulirTest extends TestCase
         $lampiran = $submission->lampiranUntuk($fields['Dokumen Pendukung']);
         $this->assertNotNull($lampiran);
         $this->assertSame('dokumen.pdf', $lampiran->nama_asli);
-        Storage::disk('public')->assertExists($lampiran->path);
+        Storage::disk('privat')->assertExists($lampiran->path);
     }
 
     public function test_file_field_is_optional_when_not_wajib()

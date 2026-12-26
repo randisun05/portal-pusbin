@@ -150,6 +150,8 @@ Route::prefix('admin')->group(function() {
         });
         Route::resource('/dashboard', AdminDashboardController::class)->Middleware(['prevent-back-history', 'permission:manage-dashboard']);
         Route::resource('/jadwalukom', AdminJadwalController::class)->Middleware(['prevent-back-history', 'permission:manage-jadwalukom']);
+        // Izin diperiksa di controller menurut pemilik lampiran.
+        Route::get('/lampiran/{lampiran}', [\App\Http\Controllers\Admin\AdminLampiranController::class, 'show'])->middleware('prevent-back-history');
         Route::get('/absensi/export', [AdminAbsensiController::class, 'export'])->Middleware(['prevent-back-history', 'permission:manage-absensi']);
         Route::get('/absensi/daftar-hadir', [AdminAbsensiController::class, 'cetakDaftarHadir'])->Middleware(['prevent-back-history', 'permission:manage-absensi']);
         Route::resource('/absensi', AdminAbsensiController::class)->only(['index'])->Middleware(['prevent-back-history', 'permission:manage-absensi']);

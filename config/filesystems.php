@@ -44,6 +44,14 @@ return [
             'throw' => false,
         ],
 
+        // Lampiran kiriman pengguna: di luar tautan public/storage, hanya dibuka lewat /admin/lampiran.
+        'privat' => [
+            'driver' => 'local',
+            'root' => storage_path('app/privat'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
